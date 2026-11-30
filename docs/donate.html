@@ -108,15 +108,48 @@
   .give > .mut{margin:20px 0 12px}
   .sub{font-size:var(--fs-m);font-weight:700;color:var(--ink);margin:24px 0 10px;letter-spacing:0}
 
+  ol.flow{margin:0 0 16px;padding:0;list-style:none;counter-reset:f}
+  ol.flow li{counter-increment:f;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:4px 0;color:var(--body)}
   ol.flow li::before,ol.steps li::before{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.flow li::before{content:counter(f);display:inline-flex}
 
   .world,.fee{font-size:var(--fs-m);border-radius:var(--r2);padding:12px 16px}
   .world{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--ink);margin:4px 0 12px}
   .fee{background:var(--surface2);border:1px solid var(--line);color:var(--body);margin:0}
+  .pnotes{display:grid;gap:8px;margin-top:12px}
 
+  .wcard{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px;margin:12px 0}
+  .wcard.mine{border-color:var(--accent-line)}
+  .whead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .wicon{width:28px;height:28px;flex:none}
+  .wcoin{font-weight:800;color:var(--ink);font-size:16px}
+  .wnet{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 10px}
+  .whead .qrbtn{margin-left:auto}
+  .wlabel{font-size:var(--fs-s);color:var(--mut);margin-bottom:6px}
+  .wfield{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r3);padding:6px 6px 6px 14px}
+  .wfield code{flex:1;min-width:0;font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all}
+  .anote{font-size:var(--fs-s);color:var(--mut);margin-top:8px}
+  .wcard:not(.mine) .whead{padding-right:7px}
+  .wcard:not(.mine) .qrbtn,.wcard:not(.mine) .copy{width:176px}
+  @media (max-width:520px){.wcard:not(.mine) .whead{padding-right:0}.wcard:not(.mine) .whead .qrbtn{width:calc(100% - 22px);margin:0 11px}.wcard:not(.mine) .wfield{flex-wrap:wrap;padding:10px}.wcard:not(.mine) .wfield code{flex-basis:100%}.wcard:not(.mine) .copy{width:100%}}
 
+  .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .ptab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--surface2);border:1px solid var(--line2);color:var(--ink);font:700 14px var(--font);padding:8px 14px;border-radius:var(--r2);cursor:pointer;transition:border-color .3s,background .3s}
+  .ptab:hover{border-color:var(--accent-line)}
+  .ptab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
+  .tmin{font-size:12px;font-weight:600;color:var(--mut)}
+  .ptab[aria-selected="true"] .tmin{color:var(--accent-ink)}
+  .ppanel{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+  .ppanel[hidden]{display:none}
+  .phead{display:flex;gap:14px;align-items:center}
+  .phead .pinfo{flex:1;min-width:0}
+  .ppanel .btn.p{flex:none;gap:5px}
+  .ppanel .btn.p::after{content:"↗"}
   .pmeth{font-size:var(--fs-s);color:var(--mut)}
-  .lavam{margin:12px 0 0;padding-inline-start:20px;color:var(--body);font-size:var(--fs-m)}
+  .pnote{font-size:var(--fs-s);margin-top:4px;color:var(--body)}
+  .pnote.ok{color:var(--accent-ink)}
+  .pnote .copy{margin-left:6px}
+  @media (max-width:520px){.phead{flex-wrap:wrap}.ppanel .btn.p{width:100%}}
 
   details.howto{margin-top:16px}
   details.howto summary{list-style:none;font-size:14px}
@@ -135,6 +168,14 @@
   ol.steps img{display:block;width:auto;max-width:100%;border-radius:var(--r3);border:1px solid var(--line2)}
   @media (max-width:520px){ol.steps li > a{grid-column:1 / -1}}
 
+  .qrmodal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+  .qrmodal[hidden]{display:none}
+  .qrbox{position:relative;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:24px;width:100%;max-width:360px;text-align:center}
+  .qrnet{font-weight:800;color:var(--ink);font-size:18px;margin-bottom:12px}
+  #qrimg{display:block;width:100%;max-width:280px;aspect-ratio:1;background:#fff;border-radius:var(--r2);padding:10px;margin:0 auto 12px}
+  #qraddr{display:block;font:13px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;margin-bottom:12px}
+  .qrclose{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
+  .qrbox .copy.big{width:100%}
 
   .costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   @media (max-width:700px){.costs{grid-template-columns:1fr}}
@@ -264,14 +305,7 @@
         <div class="ghead"><h3 data-i18n="lava_h">Card, PayPal or a local method — from any country</h3></div>
         <p data-i18n="lava_p">A one-time donation on lava.top. Choose your currency: the page shows the ways to pay that work for it.</p>
         <div class="pmeth" data-i18n="lava_meth">Visa · Mastercard · UnionPay · JCB · American Express · PayPal</div>
-        <ul class="lavam">
-          <li data-i18n="lava_usd">USD: card, PayPal, PIX</li>
-          <li data-i18n="lava_eur">EUR: card, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX</li>
-          <li data-i18n="lava_rub">RUB: Mir card, SBP</li>
-        </ul>
         <div class="act">
-          <a class="btn primary" data-hub-b="b30" href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD" target="_blank" rel="noopener" data-i18n="lava_btn">Donate</a>
-          <a class="btn g" data-hub-b="b31" href="https://app.lava.top/timoncool?tabId=subscriptions" target="_blank" rel="noopener" data-i18n="lava_sub">Monthly support</a>
           <details class="howto"><summary data-i18n="howto">Instructions</summary>
             <ol class="dsteps">
               <li><span data-i18n="lv_1">Pick an amount and enter your email.</span><a href="donate-img/lava-1.png" target="_blank" rel="noopener"><img src="donate-img/lava-1.png" alt="lava.top, step 1" loading="lazy"></a></li>
@@ -279,6 +313,31 @@
               <li><span data-i18n="lv_3">Choose how to pay and press Pay.</span><a href="donate-img/lava-3.png" target="_blank" rel="noopener"><img src="donate-img/lava-3.png" alt="lava.top, step 3" loading="lazy"></a></li>
             </ol>
           </details>
+          <a class="btn primary" data-hub-b="b30" href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD" target="_blank" rel="noopener" data-i18n="lava_btn">Donate</a>
+        </div>
+      </div>
+
+      <div class="give" id="crypto">
+        <div class="ghead"><h3 data-i18n="crypto_h">Crypto, if you already have some</h3></div>
+        <p class="lead" data-i18n="send_p">Send it from any exchange or wallet.</p>
+        <ol class="flow">
+          <li data-i18n="send_1">Open Withdraw or Send and choose USDT.</li>
+          <li data-i18n="send_2">Choose the TRON (TRC20) network.</li>
+          <li data-i18n="send_3">Paste my address, enter the amount and confirm.</li>
+          <li data-i18n="send_4">For Bitcoin or Ether, use the addresses below the same way.</li>
+        </ol>
+        <p class="mut" data-i18n="crypto_p">Straight to the wallet, no middle-man fee. Scan a code or copy an address:</p>
+        <div class="wcard">
+          <div class="whead"><img class="wicon" src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/usdt.svg" alt=""><span class="wcoin">USDT</span><span class="wnet">TRON · TRC20</span><button class="btn g qrbtn" data-qr="usdt" data-hub-b="b13" data-net="USDT · TRC20" data-i18n="show_qr">Show QR code</button></div>
+          <div class="wfield"><code data-wallet="usdt"></code><button class="copy" data-hub-b="b10" data-wallet-copy="usdt">Copy</button></div>
+        </div>
+        <div class="wcard">
+          <div class="whead"><img class="wicon" src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/btc.svg" alt=""><span class="wcoin">BTC</span><span class="wnet">Bitcoin</span><button class="btn g qrbtn" data-qr="btc" data-hub-b="b14" data-net="BTC" data-i18n="show_qr">Show QR code</button></div>
+          <div class="wfield"><code data-wallet="btc"></code><button class="copy" data-hub-b="b11" data-wallet-copy="btc">Copy</button></div>
+        </div>
+        <div class="wcard">
+          <div class="whead"><img class="wicon" src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/eth.svg" alt=""><span class="wcoin">ETH</span><span class="wnet">Ethereum · ERC20</span><button class="btn g qrbtn" data-qr="eth" data-hub-b="b15" data-net="ETH · ERC20" data-i18n="show_qr">Show QR code</button></div>
+          <div class="wfield"><code data-wallet="eth"></code><button class="copy" data-hub-b="b12" data-wallet-copy="eth">Copy</button></div>
         </div>
       </div>
     </div>
@@ -356,23 +415,41 @@
     <div class="links"><a href="https://www.twitch.tv/nerual_dreming">Twitch</a><a href="https://www.youtube.com/@nerual_dreming">YouTube</a><a href="https://t.me/nerual_dreming">Telegram</a><a href="https://x.com/nerualdreming">X</a><a href="https://vk.com/nerual_dreming">VK</a><a href="https://github.com/timoncool">GitHub</a></div>
     </div>
   </footer>
+<div class="qrmodal" id="qrmodal" hidden>
+  <div class="qrbox" role="dialog" aria-modal="true" aria-labelledby="qrnet">
+    <button class="qrclose" aria-label="Close">×</button>
+    <div class="qrnet" id="qrnet"></div>
+    <img id="qrimg" alt="">
+    <code id="qraddr"></code>
+    <button class="copy big" id="qrcopy">Copy</button>
+    <div class="anote" data-i18n="qr_note">Send only on the network shown above.</div>
+  </div>
+</div>
 <script>
 (function(){
+  // The only place the wallet addresses live: every address, copy button and QR code on the page is filled from here.
+  var WALLETS = {
+    usdt: "TQST9Lp2TjK6FiVkn4fwfGUee7NmkxEE7C",
+    btc: "1E7dHL22RpyhJGVpcvKdbyZgksSYkYeEBC",
+    eth: "0xb5db65adf478983186d4897ba92fe2c25c594a0c"
+  };
+  function wallet(key){
+    if(!WALLETS[key]) throw new Error('Unknown wallet key: '+key);
+    return WALLETS[key];
+  }
+  document.querySelectorAll('[data-wallet]').forEach(function(el){ el.textContent=wallet(el.getAttribute('data-wallet')); });
+  document.querySelectorAll('[data-wallet-copy]').forEach(function(el){ el.setAttribute('data-copy', wallet(el.getAttribute('data-wallet-copy'))); });
 
   var I18N = {
     en:{
-      about_p3:"I don't want premium versions or a split into paying and non-paying users. I want as many people as possible to have access to the newest AI, so everything I make is cross-platform and runs on as much hardware as I can manage: older graphics cards, plain CPUs, Linux, macOS. It takes time, but it's worth it.",
       lava_h:"Card, PayPal or a local method — from any country",
       lava_p:"A one-time donation on lava.top. Choose your currency: the page shows the ways to pay that work for it.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
-      lava_usd:"USD: card, PayPal, PIX",
-      lava_eur:"EUR: card, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB: Mir card, SBP",
       lv_1:"Pick an amount and enter your email.",
       lv_2:"Choose the currency.",
       lv_3:"Choose how to pay and press Pay.",
-      lava_btn:"Donate",
-      lava_sub:"Monthly support",
+      lava_btn:"Donate on lava.top",
+      about_p3:"I don't want premium versions or a split into paying and non-paying users. I want as many people as possible to have access to the newest AI, so everything I make is cross-platform and runs on as much hardware as I can manage: older graphics cards, plain CPUs, Linux, macOS. It takes time, but it's worth it.",
       help_7:"Post what you made in my apps on social media and mention the app's name",
       cost_power_h:"Internet and electricity",
       boosty_h:"Monthly subscription by card",
@@ -415,6 +492,7 @@
       a5:"My gratitude. Support doesn't buy priority, a feature guarantee or special treatment: it pays for the work, not for a place in the queue. Boosty subscribers also get the perks of their tier, listed on the Boosty page.",
       q6:"Something went wrong. What should I do?",
       a6:'If a payment didn\'t go through, contact that service\'s support: only they can see your payment. If something is wrong with one of my apps, open an issue on <a href="https://github.com/timoncool">GitHub</a> or send a report right from the app.',
+      copy_addr:"Copy address",
       app_dungeon:"Offline AI dungeon master",
       title:"Support the work",
       eyebrow:"Open source",
@@ -422,7 +500,16 @@
       why_h:"Why it matters",
       why_p1:"Without support, the apps won't vanish overnight, but they'll slowly fade: fewer updates, bugs that linger, new models arriving late. With support, it's the other way round. Which of the two happens is up to you.",
       how_h:"How to donate",
+      addr_label:"My USDT address · TRON (TRC20)",
+      from:"from",
       howto:"Instructions",
+      show_qr:"Show QR code",
+      qr_note:"Send only on the network shown above.",
+      send_p:"Send it from any exchange or wallet: Binance, Bybit, OKX, Trust Wallet and others.",
+      send_1:"Open Withdraw or Send and choose USDT.",
+      send_2:"Choose the TRON (TRC20) network. Not ERC20, not BEP20, only TRON.",
+      send_3:"Paste my address, enter the amount and confirm. The network fee is shown before you send.",
+      send_4:"For Bitcoin or Ether, use the addresses below the same way, on the Bitcoin or Ethereum (ERC20) network.",
       dalink_h:"Bank card",
       dalink_p:"The simplest option: a regular payment page, nothing to install or copy.",
       dalink_btn:"Donate by card",
@@ -437,6 +524,9 @@
       boosty_p:"On Boosty. If you'd rather not subscribe, you can send a one-time donation there too.",
       boosty_meth:"Visa / Mastercard from any country, in USD or EUR",
       boosty_btn:"Subscribe on Boosty",
+      crypto_h:"Crypto, if you already have some",
+      crypto_p:"Straight to the wallet, no middleman fee. Scan a code or copy an address:",
+      copy:"Copy", copied:"Copied",
       does_h:"Where the money goes",
       help_h:"Other ways to help",
       help_1:"Star the repository: that's how other people find it",
@@ -447,18 +537,14 @@
       foot_p:"Every star, every share and every dollar keeps this going."
     },
     ru:{
-      about_p3:"Я не хочу делать премиум-версии и делить пользователей на платящих и неплатящих. Я хочу, чтобы как можно больше людей в мире имели доступ к новейшим нейросетям, поэтому всё, что я делаю, кроссплатформенное и работает на максимуме железа: на старых видеокартах, на процессорах, на Linux и macOS. Это отнимает время, но оно того стоит.",
       lava_h:"Карта, PayPal или местный способ — из любой страны",
       lava_p:"Разовый донат через lava.top. Выберите валюту — страница покажет способы оплаты для неё.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal · «Мир» · СБП",
-      lava_usd:"USD: карта, PayPal, PIX",
-      lava_eur:"EUR: карта, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB: карта «Мир», СБП",
       lv_1:"Выберите сумму и введите email.",
       lv_2:"Выберите валюту.",
       lv_3:"Выберите способ оплаты и нажмите Pay.",
-      lava_btn:"Задонатить",
-      lava_sub:"Ежемесячная поддержка",
+      lava_btn:"Задонатить на lava.top",
+      about_p3:"Я не хочу делать премиум-версии и делить пользователей на платящих и неплатящих. Я хочу, чтобы как можно больше людей в мире имели доступ к новейшим нейросетям, поэтому всё, что я делаю, кроссплатформенное и работает на максимуме железа: на старых видеокартах, на процессорах, на Linux и macOS. Это отнимает время, но оно того стоит.",
       help_7:"Выложите в соцсети то, что сделали в моих приложениях, и укажите название приложения",
       cost_power_h:"Интернет и электричество",
       boosty_h:"Ежемесячная подписка картой",
@@ -501,6 +587,7 @@
       a5:"Мою благодарность. Поддержка не покупает приоритет, гарантию функции или особое отношение: она оплачивает работу, а не место без очереди. Подписчики Boosty дополнительно получают бонусы своего уровня — они описаны на странице Boosty.",
       q6:"Что-то пошло не так — что делать?",
       a6:'Если платёж не прошёл, пишите в поддержку того сервиса: только они видят ваш платёж. Если что-то не так с одним из моих приложений — создайте issue на <a href="https://github.com/timoncool">GitHub</a> или отправьте отчёт прямо из программы.',
+      copy_addr:"Копировать адрес",
       app_dungeon:"Офлайн ИИ-мастер для настольных ролевых игр",
       title:"Поддержать разработку",
       eyebrow:"Открытый код",
@@ -508,7 +595,16 @@
       why_h:"Почему это важно",
       why_p1:"Без поддержки программы не исчезнут за один день, но начнут гаснуть: обновления реже, баги висят дольше, новые модели приходят с опозданием. С поддержкой всё наоборот. Какой из двух вариантов случится, зависит от вас.",
       how_h:"Как поддержать",
+      addr_label:"Мой адрес USDT · TRON (TRC20)",
+      from:"от",
       howto:"Инструкция",
+      show_qr:"Показать QR-код",
+      qr_note:"Отправляйте только в сети, указанной выше.",
+      send_p:"Отправьте с любой биржи или кошелька: Binance, Bybit, OKX, Trust Wallet и других.",
+      send_1:"Откройте «Вывод» или «Отправить» и выберите USDT.",
+      send_2:"Выберите сеть TRON (TRC20). Не ERC20 и не BEP20 — только TRON.",
+      send_3:"Вставьте мой адрес, введите сумму и подтвердите. Комиссия сети показывается перед отправкой.",
+      send_4:"Биткоин или эфир отправляйте так же — на адреса ниже, в сети Bitcoin или Ethereum (ERC20).",
       dalink_h:"Банковская карта",
       dalink_p:"Самый простой вариант: обычная страница оплаты, ничего не нужно ставить или копировать.",
       dalink_btn:"Поддержать картой",
@@ -523,6 +619,9 @@
       boosty_p:"Оформляется на Boosty. Если подписка не нужна, там же можно отправить разовый донат.",
       boosty_meth:"СБП и российские карты в рублях, зарубежные Visa / Mastercard в USD или EUR",
       boosty_btn:"Подписаться на Boosty",
+      crypto_h:"Криптовалюта, если она у вас уже есть",
+      crypto_p:"Прямо на кошелёк, без комиссии посредника. Отсканируйте код или скопируйте адрес:",
+      copy:"Копировать", copied:"Скопировано",
       does_h:"На что уходят деньги",
       help_h:"Другие способы помочь",
       help_1:"Поставьте звезду репозиторию — так его находят другие",
@@ -533,18 +632,14 @@
       foot_p:"Каждая звезда, каждый репост и каждый доллар помогают этому продолжаться."
     },
     zh:{
-      about_p3:"我不想做高级版，也不想把用户分成付费和不付费两种。我希望让尽可能多的人用上最新的 AI，所以我做的一切都跨平台，并尽量支持更多硬件：老显卡、纯 CPU 环境、Linux、macOS。这很花时间，但值得。",
       lava_h:"银行卡、PayPal 或本地支付——任何国家都可以",
       lava_p:"通过 lava.top 一次性捐助。选择货币后，页面会显示可用的支付方式。",
       lava_meth:"Visa · Mastercard · 银联 UnionPay · JCB · American Express · PayPal",
-      lava_usd:"美元：银行卡、PayPal、PIX",
-      lava_eur:"欧元：银行卡、PayPal、SEPA、iDEAL、Bancontact、MB WAY、PIX",
-      lava_rub:"卢布：Mir 卡、SBP",
       lv_1:"选择金额并填写邮箱。",
       lv_2:"选择货币。",
       lv_3:"选择支付方式，然后点击 Pay。",
-      lava_btn:"捐助",
-      lava_sub:"每月支持",
+      lava_btn:"在 lava.top 捐助",
+      about_p3:"我不想做高级版，也不想把用户分成付费和不付费两种。我希望让尽可能多的人用上最新的 AI，所以我做的一切都跨平台，并尽量支持更多硬件：老显卡、纯 CPU 环境、Linux、macOS。这很花时间，但值得。",
       help_7:"把你用我的应用做出的作品发到社交媒体上，并注明应用名称",
       cost_power_h:"网费和电费",
       cost_or:"用于测试的云端模型：我在其他模型上验证效果，处理安全相关的问题和 Claude 拒绝接手的任务，并对比各个模型，挑出最好的。",
@@ -587,6 +682,7 @@
       a5:"我的感谢。捐助换不来优先权、功能保证或任何特殊待遇：它支付的是这份工作，而不是插队的特权。Boosty 订阅者还能获得对应档位的福利，详见 Boosty 页面。",
       q6:"出了问题怎么办？",
       a6:'如果付款没有成功，请联系该服务的客服：只有他们能看到你的付款记录。如果我的某个应用出了问题，请在 <a href="https://github.com/timoncool">GitHub</a> 上提交 issue，或直接在应用里发送报告。',
+      copy_addr:"复制地址",
       app_dungeon:"离线运行的 AI 地下城主",
       title:"支持开发",
       eyebrow:"开源",
@@ -594,7 +690,16 @@
       why_h:"为什么这很重要",
       why_p1:"没有支持，这些应用不会一夜之间消失，但会慢慢黯淡下去：更新变少，bug 迟迟修不好，新模型也来得更晚。有了支持，情况就正好相反。会是哪一种，取决于你。",
       how_h:"如何捐助",
+      addr_label:"我的 USDT 地址 · TRON (TRC20)",
+      from:"最低",
       howto:"操作说明",
+      show_qr:"显示二维码",
+      qr_note:"请只通过上方显示的网络发送。",
+      send_p:"可以从任何交易所或钱包发送：Binance、Bybit、OKX、Trust Wallet 等。",
+      send_1:"打开“提币”或“发送”，选择 USDT。",
+      send_2:"选择 TRON (TRC20) 网络。不是 ERC20，也不是 BEP20，只能是 TRON。",
+      send_3:"粘贴我的地址，输入金额并确认。发送前会显示网络手续费。",
+      send_4:"比特币或以太币也一样：使用下方的地址，网络选择 Bitcoin 或 Ethereum (ERC20)。",
       dalink_h:"银行卡",
       dalink_p:"最简单的方式：普通的付款页面，无需安装或复制任何东西。",
       dalink_btn:"用银行卡捐助",
@@ -609,6 +714,9 @@
       boosty_p:"在 Boosty 上订阅。如果不想订阅，也可以在那里一次性捐助。",
       boosty_meth:"任何国家的 Visa / Mastercard，美元或欧元",
       boosty_btn:"在 Boosty 上订阅",
+      crypto_h:"加密货币，如果你已经有的话",
+      crypto_p:"直接到钱包，没有中间商手续费。扫描二维码或复制地址：",
+      copy:"复制", copied:"已复制",
       does_h:"钱花在哪里",
       help_h:"其他支持方式",
       help_1:"给仓库点个 star，别人就是这样发现它的",
@@ -619,18 +727,14 @@
       foot_p:"每一个 star、每一次分享、每一美元，都让这一切得以继续。"
     },
     ja:{
-      about_p3:"プレミアム版を作ったり、ユーザーを有料と無料に分けたりはしたくありません。できるだけ多くの人に最新の AI を使ってほしいので、作るものはすべてクロスプラットフォームにし、古いグラフィックボード、CPU だけのパソコン、Linux、macOS など、できる限り幅広いハードウェアで動くようにしています。手間はかかりますが、その価値はあります。",
       lava_h:"カード・PayPal・各国の決済 — どの国からでも",
       lava_p:"lava.top で一回だけ寄付できます。通貨を選ぶと、使える支払い方法が表示されます。",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
-      lava_usd:"USD：カード、PayPal、PIX",
-      lava_eur:"EUR：カード、PayPal、SEPA、iDEAL、Bancontact、MB WAY、PIX",
-      lava_rub:"RUB：Mir カード、SBP",
       lv_1:"金額を選び、メールアドレスを入力します。",
       lv_2:"通貨を選びます。",
       lv_3:"支払い方法を選び、Pay を押します。",
-      lava_btn:"寄付する",
-      lava_sub:"毎月の支援",
+      lava_btn:"lava.top で寄付する",
+      about_p3:"プレミアム版を作ったり、ユーザーを有料と無料に分けたりはしたくありません。できるだけ多くの人に最新の AI を使ってほしいので、作るものはすべてクロスプラットフォームにし、古いグラフィックボード、CPU だけのパソコン、Linux、macOS など、できる限り幅広いハードウェアで動くようにしています。手間はかかりますが、その価値はあります。",
       help_7:"私のアプリで作った作品を SNS に投稿して、アプリ名を添えてください",
       cost_power_h:"ネット代と電気代",
       cost_or:"テスト用のクラウドモデルです。ほかのモデルで動作を確かめたり、セキュリティ関連の課題や Claude が引き受けないタスクを片付けたり、モデルを比較して最適なものを選んだりしています。",
@@ -673,6 +777,7 @@
       a5:"私からの感謝です。ご支援で優先対応や機能の保証、特別扱いを買うことはできません。ご支援が支えるのはこの活動そのもので、順番を飛ばす権利ではありません。Boosty で毎月支援してくださる方には、プランごとの特典もあります（内容は Boosty のページに記載しています）。",
       q6:"何か問題が起きたら、どうすればいいですか？",
       a6:'支払いがうまくいかなかった場合は、そのサービスのサポートにお問い合わせください。支払いの状況を確認できるのはサービス側だけです。私のアプリに問題がある場合は、<a href="https://github.com/timoncool">GitHub</a> で issue を作成するか、アプリから直接レポートを送ってください。',
+      copy_addr:"アドレスをコピー",
       app_dungeon:"オフラインで動く AI ダンジョンマスター",
       title:"開発を応援する",
       eyebrow:"オープンソース",
@@ -680,7 +785,16 @@
       why_h:"なぜ大切か",
       why_p1:"支援がなくても、アプリが一晩で消えることはありません。でも、少しずつ勢いを失っていきます。アップデートは減り、バグは長く残り、新しいモデルへの対応も遅れます。支援があれば、その逆です。どちらになるかは、皆さん次第です。",
       how_h:"支援の方法",
+      addr_label:"私の USDT アドレス · TRON (TRC20)",
+      from:"最低",
       howto:"手順",
+      show_qr:"QRコードを表示",
+      qr_note:"上に表示されたネットワークでのみ送ってください。",
+      send_p:"どの取引所やウォレットからでも送れます：Binance、Bybit、OKX、Trust Wallet など。",
+      send_1:"「出金」または「送金」を開き、USDT を選びます。",
+      send_2:"ネットワークは TRON (TRC20) を選びます。ERC20 でも BEP20 でもなく、TRON だけです。",
+      send_3:"私のアドレスを貼り付け、金額を入力して確定します。ネットワーク手数料は送金前に表示されます。",
+      send_4:"ビットコインやイーサの場合も同様に、下のアドレスを Bitcoin または Ethereum (ERC20) ネットワークで使います。",
       dalink_h:"カード払い",
       dalink_p:"いちばん簡単な方法です。普通の支払いページで、インストールもコピーも不要です。",
       dalink_btn:"カードで支援",
@@ -695,6 +809,9 @@
       boosty_p:"Boosty で申し込めます。サブスクリプションが不要なら、Boosty から単発の寄付を送ることもできます。",
       boosty_meth:"世界中の Visa / Mastercard（USD または EUR）",
       boosty_btn:"Boostyでサブスクライブ",
+      crypto_h:"暗号資産（すでにお持ちの場合）",
+      crypto_p:"仲介手数料なしで、ウォレットへ直接。コードを読み取るか、アドレスをコピーしてください：",
+      copy:"コピー", copied:"コピーしました",
       does_h:"支援金の使いみち",
       help_h:"ほかの手伝い方",
       help_1:"リポジトリにスターを付けてください。ほかの人が見つけるきっかけになります",
@@ -705,18 +822,14 @@
       foot_p:"一つひとつのスター、シェア、そして 1 ドルが、この活動を続ける力になっています。"
     },
     ko:{
-      about_p3:"프리미엄 버전을 만들거나, 사용자를 돈을 내는 사람과 내지 않는 사람으로 나누고 싶지 않습니다. 최대한 많은 사람이 최신 AI를 쓸 수 있기를 바라기에, 제가 만드는 모든 것은 크로스플랫폼이고 오래된 그래픽카드, CPU만 있는 컴퓨터, Linux, macOS 등 가능한 한 많은 하드웨어에서 돌아갑니다. 시간이 걸리지만 그만한 가치가 있습니다.",
       lava_h:"카드, PayPal 또는 현지 결제 — 어느 나라에서나",
       lava_p:"lava.top에서 한 번 후원할 수 있습니다. 통화를 고르면 쓸 수 있는 결제 방법이 나옵니다.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
-      lava_usd:"USD: 카드, PayPal, PIX",
-      lava_eur:"EUR: 카드, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB: Mir 카드, SBP",
       lv_1:"금액을 고르고 이메일을 입력합니다.",
       lv_2:"통화를 고릅니다.",
       lv_3:"결제 방법을 고르고 Pay를 누릅니다.",
-      lava_btn:"후원하기",
-      lava_sub:"매달 후원",
+      lava_btn:"lava.top에서 후원하기",
+      about_p3:"프리미엄 버전을 만들거나, 사용자를 돈을 내는 사람과 내지 않는 사람으로 나누고 싶지 않습니다. 최대한 많은 사람이 최신 AI를 쓸 수 있기를 바라기에, 제가 만드는 모든 것은 크로스플랫폼이고 오래된 그래픽카드, CPU만 있는 컴퓨터, Linux, macOS 등 가능한 한 많은 하드웨어에서 돌아갑니다. 시간이 걸리지만 그만한 가치가 있습니다.",
       help_7:"제 앱으로 만든 작품을 SNS에 올리고 앱 이름을 함께 적어 주세요",
       cost_power_h:"인터넷·전기 요금",
       cost_or:"테스트용 클라우드 모델입니다. 다른 모델로 결과를 확인하고, 보안 관련 문제와 Claude가 맡기를 거부하는 작업을 처리하며, 모델을 비교해 가장 좋은 것을 고릅니다.",
@@ -759,6 +872,7 @@
       a5:"제 감사의 마음입니다. 후원으로 우선 지원이나 기능 보장, 특별 대우를 살 수는 없습니다. 후원은 줄 서기를 건너뛰는 값이 아니라 이 일에 대한 대가입니다. Boosty 구독자는 등급별 혜택도 받으며, 자세한 내용은 Boosty 페이지에 있습니다.",
       q6:"문제가 생겼다면 어떻게 해야 하나요?",
       a6:'결제가 되지 않았다면 해당 서비스 고객 지원에 문의하세요. 결제 내역은 그쪽에서만 확인할 수 있습니다. 제 앱에 문제가 있다면 <a href="https://github.com/timoncool">GitHub</a>에 이슈를 올리거나 앱에서 바로 리포트를 보내 주세요.',
+      copy_addr:"주소 복사",
       app_dungeon:"오프라인 AI 던전 마스터",
       title:"개발 후원하기",
       eyebrow:"오픈소스",
@@ -766,7 +880,16 @@
       why_h:"왜 중요한가",
       why_p1:"후원이 없어도 앱이 하루아침에 사라지지는 않지만, 서서히 힘을 잃어 갈 겁니다. 업데이트는 뜸해지고, 버그는 오래 남고, 새 모델은 늦게 들어옵니다. 후원이 있으면 그 반대입니다. 어느 쪽이 될지는 여러분에게 달려 있습니다.",
       how_h:"후원 방법",
+      addr_label:"제 USDT 주소 · TRON (TRC20)",
+      from:"최소",
       howto:"이용 방법",
+      show_qr:"QR 코드 보기",
+      qr_note:"위에 표시된 네트워크로만 보내세요.",
+      send_p:"어느 거래소나 지갑에서든 보낼 수 있습니다: Binance, Bybit, OKX, Trust Wallet 등.",
+      send_1:"'출금' 또는 '보내기'를 열고 USDT를 선택하세요.",
+      send_2:"네트워크는 TRON (TRC20)을 선택하세요. ERC20도 BEP20도 아닌 TRON만 됩니다.",
+      send_3:"제 주소를 붙여 넣고 금액을 입력한 뒤 확인하세요. 네트워크 수수료는 보내기 전에 표시됩니다.",
+      send_4:"비트코인이나 이더리움도 같은 방법으로 아래 주소로 보내세요. 네트워크는 Bitcoin 또는 Ethereum (ERC20)입니다.",
       dalink_h:"은행 카드",
       dalink_p:"가장 간단한 방법입니다. 일반 결제 페이지라 설치하거나 복사할 것이 없습니다.",
       dalink_btn:"카드로 후원",
@@ -781,6 +904,9 @@
       boosty_p:"Boosty에서 구독할 수 있습니다. 구독을 원하지 않으시면 그곳에서 일회성 후원도 보낼 수 있습니다.",
       boosty_meth:"모든 국가의 Visa / Mastercard, USD 또는 EUR",
       boosty_btn:"Boosty에서 구독하기",
+      crypto_h:"이미 암호화폐가 있다면",
+      crypto_p:"중개 수수료 없이 지갑으로 바로. 코드를 스캔하거나 주소를 복사하세요:",
+      copy:"복사", copied:"복사됨",
       does_h:"후원금이 쓰이는 곳",
       help_h:"도울 수 있는 다른 방법",
       help_1:"저장소에 스타를 눌러 주세요. 그래야 다른 사람들도 찾을 수 있습니다",
@@ -791,18 +917,14 @@
       foot_p:"스타 하나, 공유 한 번, 1달러 하나하나가 이 일을 계속 이어 가게 합니다."
     },
     pt:{
-      about_p3:"Não quero versões premium nem dividir os usuários entre quem paga e quem não paga. Quero que o maior número possível de pessoas tenha acesso à IA mais recente, então tudo o que faço é multiplataforma e roda no máximo de hardware que eu consigo: placas de vídeo antigas, computadores só com CPU, Linux, macOS. Isso leva tempo, mas vale a pena.",
       lava_h:"Cartão, PayPal ou método local — de qualquer país",
       lava_p:"Uma doação única pelo lava.top. Escolha a moeda e a página mostra as formas de pagamento disponíveis.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal · PIX",
-      lava_usd:"USD: cartão, PayPal, PIX",
-      lava_eur:"EUR: cartão, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB: cartão Mir, SBP",
       lv_1:"Escolha o valor e informe seu e-mail.",
       lv_2:"Escolha a moeda.",
       lv_3:"Escolha a forma de pagamento e toque em Pay.",
-      lava_btn:"Doar",
-      lava_sub:"Apoio mensal",
+      lava_btn:"Doar no lava.top",
+      about_p3:"Não quero versões premium nem dividir os usuários entre quem paga e quem não paga. Quero que o maior número possível de pessoas tenha acesso à IA mais recente, então tudo o que faço é multiplataforma e roda no máximo de hardware que eu consigo: placas de vídeo antigas, computadores só com CPU, Linux, macOS. Isso leva tempo, mas vale a pena.",
       help_7:"Publique nas redes sociais o que você fez com meus aplicativos e mencione o nome do aplicativo",
       cost_power_h:"Internet e energia elétrica",
       cost_or:"Modelos na nuvem para testes: verifico o funcionamento em outros modelos, resolvo questões de segurança e as tarefas que o Claude se recusa a fazer, e comparo modelos para escolher os melhores.",
@@ -845,6 +967,7 @@
       a5:"Minha gratidão. O apoio não compra prioridade, garantia de recurso nem tratamento especial: ele paga o trabalho, não dá direito a furar a fila. Quem assina no Boosty também recebe os benefícios do seu nível, listados na página do Boosty.",
       q6:"Algo deu errado. O que eu faço?",
       a6:'Se um pagamento não foi concluído, entre em contato com o suporte desse serviço: só eles conseguem ver o seu pagamento. Se algo estiver errado em um dos meus aplicativos, abra uma issue no <a href="https://github.com/timoncool">GitHub</a> ou envie um relatório direto pelo aplicativo.',
+      copy_addr:"Copiar endereço",
       app_dungeon:"Mestre de RPG com IA que funciona offline",
       title:"Apoie o trabalho",
       eyebrow:"Código aberto",
@@ -852,7 +975,16 @@
       why_h:"Por que isso importa",
       why_p1:"Sem apoio, os aplicativos não vão sumir da noite para o dia, mas vão se apagando aos poucos: menos atualizações, bugs que demoram a ser corrigidos, modelos novos chegando com atraso. Com apoio, acontece o contrário. Qual dos dois vai acontecer depende de você.",
       how_h:"Como doar",
+      addr_label:"Meu endereço USDT · TRON (TRC20)",
+      from:"a partir de",
       howto:"Instruções",
+      show_qr:"Mostrar QR code",
+      qr_note:"Envie somente pela rede indicada acima.",
+      send_p:"Envie de qualquer corretora ou carteira: Binance, Bybit, OKX, Trust Wallet e outras.",
+      send_1:"Abra “Sacar” ou “Enviar” e escolha USDT.",
+      send_2:"Escolha a rede TRON (TRC20). Nem ERC20, nem BEP20: só TRON.",
+      send_3:"Cole meu endereço, digite o valor e confirme. A taxa da rede aparece antes do envio.",
+      send_4:"Para Bitcoin ou Ether, use os endereços abaixo do mesmo jeito, na rede Bitcoin ou Ethereum (ERC20).",
       dalink_h:"Cartão bancário",
       dalink_p:"A opção mais simples: uma página de pagamento comum, sem instalar nem copiar nada.",
       dalink_btn:"Doar com cartão",
@@ -867,6 +999,9 @@
       boosty_p:"Pelo Boosty. Se preferir não assinar, dá para fazer uma doação única por lá também.",
       boosty_meth:"Visa / Mastercard de qualquer país, em USD ou EUR",
       boosty_btn:"Assinar no Boosty",
+      crypto_h:"Cripto, se você já tiver",
+      crypto_p:"Direto para a carteira, sem taxa de intermediário. Escaneie um código ou copie um endereço:",
+      copy:"Copiar", copied:"Copiado",
       does_h:"Para onde vai o dinheiro",
       help_h:"Outras formas de ajudar",
       help_1:"Dê uma estrela ao repositório — é assim que outras pessoas o encontram",
@@ -877,18 +1012,14 @@
       foot_p:"Cada estrela, cada compartilhamento e cada dólar mantêm tudo isso vivo."
     },
     es:{
-      about_p3:"No quiero versiones premium ni dividir a los usuarios entre los que pagan y los que no. Quiero que la IA más reciente llegue a tanta gente como sea posible, así que todo lo que hago es multiplataforma y funciona en todo el hardware que puedo: tarjetas gráficas antiguas, equipos solo con CPU, Linux, macOS. Lleva tiempo, pero vale la pena.",
       lava_h:"Tarjeta, PayPal o un método local — desde cualquier país",
       lava_p:"Una donación puntual en lava.top. Elige la moneda y la página te mostrará las formas de pago disponibles.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
-      lava_usd:"USD: tarjeta, PayPal, PIX",
-      lava_eur:"EUR: tarjeta, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB: tarjeta Mir, SBP",
       lv_1:"Elige un importe e introduce tu correo electrónico.",
       lv_2:"Elige la moneda.",
       lv_3:"Elige cómo pagar y pulsa Pay.",
-      lava_btn:"Donar",
-      lava_sub:"Apoyo mensual",
+      lava_btn:"Donar en lava.top",
+      about_p3:"No quiero versiones premium ni dividir a los usuarios entre los que pagan y los que no. Quiero que la IA más reciente llegue a tanta gente como sea posible, así que todo lo que hago es multiplataforma y funciona en todo el hardware que puedo: tarjetas gráficas antiguas, equipos solo con CPU, Linux, macOS. Lleva tiempo, pero vale la pena.",
       help_7:"Publica en redes sociales lo que hiciste con mis aplicaciones y menciona el nombre de la aplicación",
       cost_power_h:"Internet y electricidad",
       cost_or:"Modelos en la nube para pruebas: compruebo cómo funcionan las cosas en otros modelos, resuelvo cuestiones de seguridad y las tareas que Claude se niega a hacer, y comparo modelos para elegir los mejores.",
@@ -931,6 +1062,7 @@
       a5:"Mi gratitud. El apoyo no compra prioridad, ni una función garantizada, ni trato especial: paga el trabajo, no un pase para saltarse la cola. Los suscriptores de Boosty también reciben las ventajas de su nivel, que aparecen en la página de Boosty.",
       q6:"Algo salió mal. ¿Qué hago?",
       a6:'Si un pago no se completó, escríbele al soporte de ese servicio: solo ellos pueden ver tu pago. Si algo falla en una de mis aplicaciones, abre un issue en <a href="https://github.com/timoncool">GitHub</a> o envía un reporte directamente desde la aplicación.',
+      copy_addr:"Copiar dirección",
       app_dungeon:"Máster de rol con IA que funciona sin conexión",
       title:"Apoya el trabajo",
       eyebrow:"Código abierto",
@@ -938,7 +1070,16 @@
       why_h:"Por qué importa",
       why_p1:"Sin apoyo, las aplicaciones no van a desaparecer de un día para otro, pero se irán apagando poco a poco: menos actualizaciones, errores que tardan en corregirse, modelos nuevos que llegan tarde. Con apoyo, pasa lo contrario. Que pase una cosa u otra depende de ti.",
       how_h:"Cómo donar",
+      addr_label:"Mi dirección USDT · TRON (TRC20)",
+      from:"desde",
       howto:"Instrucciones",
+      show_qr:"Mostrar código QR",
+      qr_note:"Envía solo por la red indicada arriba.",
+      send_p:"Envíala desde cualquier exchange o cartera: Binance, Bybit, OKX, Trust Wallet y otras.",
+      send_1:"Abre «Retirar» o «Enviar» y elige USDT.",
+      send_2:"Elige la red TRON (TRC20). Ni ERC20 ni BEP20, solo TRON.",
+      send_3:"Pega mi dirección, escribe la cantidad y confirma. La comisión de red se muestra antes de enviar.",
+      send_4:"Para Bitcoin o Ether, usa las direcciones de abajo de la misma forma, en la red Bitcoin o Ethereum (ERC20).",
       dalink_h:"Tarjeta bancaria",
       dalink_p:"La opción más sencilla: una página de pago normal, sin instalar ni copiar nada.",
       dalink_btn:"Donar con tarjeta",
@@ -953,6 +1094,9 @@
       boosty_p:"En Boosty. Si prefieres no suscribirte, ahí también puedes hacer una donación única.",
       boosty_meth:"Visa / Mastercard de cualquier país, en USD o EUR",
       boosty_btn:"Suscribirse en Boosty",
+      crypto_h:"Cripto, si ya tienes",
+      crypto_p:"Directo a la cartera, sin comisión de intermediario. Escanea un código o copia una dirección:",
+      copy:"Copiar", copied:"Copiado",
       does_h:"Adónde va el dinero",
       help_h:"Otras formas de ayudar",
       help_1:"Dale una estrella al repositorio — así lo encuentran los demás",
@@ -963,18 +1107,14 @@
       foot_p:"Cada estrella, cada recomendación y cada dólar mantienen todo esto en marcha."
     },
     fr:{
-      about_p3:"Je ne veux pas de versions premium, ni de séparation entre utilisateurs payants et non payants. Je veux que le plus de monde possible ait accès à l'IA la plus récente, alors tout ce que je fais est multiplateforme et tourne sur le plus de matériel possible : anciennes cartes graphiques, machines sans GPU, Linux, macOS. Ça prend du temps, mais ça en vaut la peine.",
       lava_h:"Carte, PayPal ou moyen de paiement local — depuis n’importe quel pays",
       lava_p:"Un don ponctuel sur lava.top. Choisissez votre devise : la page affiche les moyens de paiement disponibles.",
       lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
-      lava_usd:"USD : carte, PayPal, PIX",
-      lava_eur:"EUR : carte, PayPal, SEPA, iDEAL, Bancontact, MB WAY, PIX",
-      lava_rub:"RUB : carte Mir, SBP",
       lv_1:"Choisissez un montant et saisissez votre e-mail.",
       lv_2:"Choisissez la devise.",
       lv_3:"Choisissez votre moyen de paiement et appuyez sur Pay.",
-      lava_btn:"Faire un don",
-      lava_sub:"Soutien mensuel",
+      lava_btn:"Faire un don sur lava.top",
+      about_p3:"Je ne veux pas de versions premium, ni de séparation entre utilisateurs payants et non payants. Je veux que le plus de monde possible ait accès à l'IA la plus récente, alors tout ce que je fais est multiplateforme et tourne sur le plus de matériel possible : anciennes cartes graphiques, machines sans GPU, Linux, macOS. Ça prend du temps, mais ça en vaut la peine.",
       help_7:"Publiez sur les réseaux sociaux ce que vous avez créé avec mes applications et mentionnez le nom de l'application",
       cost_power_h:"Internet et électricité",
       cost_or:"Des modèles dans le cloud pour les tests : je vérifie le fonctionnement sur d'autres modèles, je traite les questions de sécurité et les tâches que Claude refuse de prendre en charge, et je compare les modèles pour choisir les meilleurs.",
@@ -1017,6 +1157,7 @@
       a5:"Ma gratitude. Le soutien n'achète ni priorité, ni fonctionnalité garantie, ni traitement de faveur : il paie le travail, ce n'est pas un coupe-file. Les abonnés Boosty profitent en plus des avantages de leur niveau, détaillés sur la page Boosty.",
       q6:"Quelque chose n'a pas fonctionné. Que faire ?",
       a6:'Si un paiement n\'est pas passé, contactez le support du service concerné : lui seul peut voir votre paiement. Si l\'une de mes applications pose problème, ouvrez une issue sur <a href="https://github.com/timoncool">GitHub</a> ou envoyez un rapport directement depuis l\'application.',
+      copy_addr:"Copier l'adresse",
       app_dungeon:"Maître du jeu IA qui fonctionne hors ligne",
       title:"Soutenir mon travail",
       eyebrow:"Open source",
@@ -1024,7 +1165,16 @@
       why_h:"Pourquoi c'est important",
       why_p1:"Sans soutien, les applications ne disparaîtront pas du jour au lendemain, mais elles vont s'éteindre peu à peu : moins de mises à jour, des bugs qui traînent, de nouveaux modèles qui arrivent en retard. Avec du soutien, c'est l'inverse. Ce qui arrivera dépend de vous.",
       how_h:"Comment faire un don",
+      addr_label:"Mon adresse USDT · TRON (TRC20)",
+      from:"dès",
       howto:"Mode d'emploi",
+      show_qr:"Afficher le QR code",
+      qr_note:"Envoyez uniquement sur le réseau indiqué ci-dessus.",
+      send_p:"Envoyez-la depuis n'importe quelle plateforme ou portefeuille : Binance, Bybit, OKX, Trust Wallet et d'autres.",
+      send_1:"Ouvrez « Retrait » ou « Envoyer » et choisissez l'USDT.",
+      send_2:"Choisissez le réseau TRON (TRC20). Ni ERC20 ni BEP20, uniquement TRON.",
+      send_3:"Collez mon adresse, saisissez le montant et confirmez. Les frais de réseau s'affichent avant l'envoi.",
+      send_4:"Pour le Bitcoin ou l'Ether, utilisez les adresses ci-dessous de la même façon, sur le réseau Bitcoin ou Ethereum (ERC20).",
       dalink_h:"Carte bancaire",
       dalink_p:"L'option la plus simple : une page de paiement classique, rien à installer ni à copier.",
       dalink_btn:"Faire un don par carte",
@@ -1039,6 +1189,9 @@
       boosty_p:"Sur Boosty. Si vous préférez ne pas vous abonner, vous pouvez aussi y faire un don ponctuel.",
       boosty_meth:"Visa / Mastercard de n'importe quel pays, en USD ou EUR",
       boosty_btn:"S'abonner sur Boosty",
+      crypto_h:"Crypto, si vous en avez déjà",
+      crypto_p:"Directement vers le portefeuille, sans frais d'intermédiaire. Scannez un code ou copiez une adresse :",
+      copy:"Copier", copied:"Copié",
       does_h:"Où va l'argent",
       help_h:"Autres façons d'aider",
       help_1:"Mettez une étoile au dépôt — c'est ainsi que les autres le trouvent",
@@ -1193,6 +1346,25 @@
       .then(function(s){ window.__pubstats=s; renderCommunity(); })
       .catch(function(e){ if(!fb&&url!=='stats.json'){ loadPub('stats.json',true); return; } console.warn('[donate] open stats not loaded, the community block stays hidden:', e); });
   })(PUBSRC,false);
+
+  var qrm=document.getElementById('qrmodal');
+  function openQr(key, net){
+    var addr=wallet(key);
+    document.getElementById('qrnet').textContent=net;
+    var img=document.getElementById('qrimg');
+    img.src='https://api.qrserver.com/v1/create-qr-code/?size=560x560&margin=0&data='+encodeURIComponent(addr);
+    img.alt=net+' QR';
+    document.getElementById('qraddr').textContent=addr;
+    document.getElementById('qrcopy').setAttribute('data-copy', addr);
+    qrm.hidden=false;
+  }
+  function closeQr(){ qrm.hidden=true; }
+  document.querySelectorAll('.qrbtn').forEach(function(b){
+    b.addEventListener('click',function(){ openQr(b.getAttribute('data-qr'), b.getAttribute('data-net')); });
+  });
+  qrm.addEventListener('click',function(e){ if(e.target===qrm) closeQr(); });
+  document.querySelector('.qrclose').addEventListener('click', closeQr);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeQr(); });
 })();
 </script>
 </body>
