@@ -533,6 +533,8 @@
     "donateTitle": "Soutenir l'auteur",
     "donateIntro": "Je fais des logiciels open-source et de la recherche en IA. Presque tout ce que je crée est gratuit et accessible à tous. Vos dons m'aident à continuer de créer et de chercher sans me soucier d'où viendra le prochain repas =) Merci 🙏",
     "card": "Carte / PayPal",
+    "lava": "Don via lava.top (tout pays)",
+    "lavaMonthly": "Mensuel via lava.top",
     "boostySub": "Abonnement Boosty",
     "copy": "Copier l'adresse",
     "madeBy": "Réalisé par",

@@ -561,6 +561,8 @@
     "donateTitle": "Support the author",
     "donateIntro": "I build open-source software and do AI research. Most of what I create is free and available to everyone. Your donations help me keep creating and researching without worrying about where the next meal comes from =) Thank you 🙏",
     "card": "Card / PayPal",
+    "lava": "Donate on lava.top (any country)",
+    "lavaMonthly": "Monthly on lava.top",
     "boostySub": "Boosty subscription",
     "copy": "Copy address",
     "madeBy": "Built by",

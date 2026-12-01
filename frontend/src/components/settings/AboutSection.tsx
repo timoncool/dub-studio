@@ -90,6 +90,8 @@ export default function AboutSection() {
           {t("help.madeBy")} <a className="text-[var(--color-text)] hover:text-[var(--color-accent)]" href={DONATE.telegram} target="_blank" rel="noreferrer">Nerual Dreming</a> — {t("help.founder")} <a className="text-[var(--color-text)] hover:text-[var(--color-accent)]" href="https://artgeneration.me" target="_blank" rel="noreferrer">ArtGeneration.me</a>
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
+          <a href={DONATE.lava} target="_blank" rel="noreferrer" className={link}>{t("help.lava")}</a>
+          <a href={DONATE.lavaMonthly} target="_blank" rel="noreferrer" className={link}>{t("help.lavaMonthly")}</a>
           <a href={DONATE.dalink} target="_blank" rel="noreferrer" className={link}>{t("help.card")}</a>
           <a href={DONATE.boosty} target="_blank" rel="noreferrer" className={link}>{t("help.boostySub")}</a>
           <a href={DONATE.telegram} target="_blank" rel="noreferrer" className={link}>Telegram</a>
