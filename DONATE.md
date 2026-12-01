@@ -8,6 +8,7 @@ Thank you 🙏
 ## Links
 
 - **Boosty:** https://boosty.to/neuro_art
+- **lava.top (Card, PayPal or a local method — from any country):** https://app.lava.top/timoncool
 - **All links (dalink):** https://dalink.to/nerual_dreming
 
 ## Crypto
