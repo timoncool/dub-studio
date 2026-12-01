@@ -1,228 +1,261 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Support the work</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Support the work · Dub Studio</title>
+<link rel="canonical" href="https://timoncool.github.io/dub-studio/donate.html" />
+<link rel="icon" href="favicon.svg" />
 <style>
-  :root{
-    --bg:#0b0b0d; --bg2:#101013; --surface:#151519; --surface2:#1b1b20;
-    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
-    --ink:#f4f4f6; --body:#bdbdc6; --mut:#86868f; --faint:#62626b;
-    --accent:#e25a86; --accent-ink:#f07ba3; --accent-soft:rgba(226,90,134,.10); --accent-line:rgba(226,90,134,.30);
-    --r:16px; --r2:12px; --r3:8px;
-    --fs-s:13px; --fs-m:15px;
-    --btn:44px; --btn-s:36px;
-    --maxw:900px; --ease:cubic-bezier(.33,1,.68,1);
-    --on-accent:#fff; --font:"Plus Jakarta Sans",ui-sans-serif,-apple-system,"Segoe UI",sans-serif;
-  }
-  :root{
-    --bg:#0b0c0e; --bg2:#101215; --surface:#14161a; --surface2:#1b1e24;
-    --line:#282c34; --line2:#343a44;
-    --ink:#e9edf2; --body:#c5ccd6; --mut:#9aa3b0; --faint:#6b7380;
-    --accent:#c6f24e; --accent-ink:#c6f24e; --on-accent:#0b0c0e;
-    --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent); --accent-line:color-mix(in srgb,var(--accent) 34%,transparent);
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  }
-  *{box-sizing:border-box}
+
+  :root{--bg:#0b0c0e;--surface:#14161a;--surface2:#1b1e24;--border:#282c34;--text:#e9edf2;--muted:#9aa3b0;--accent:#c6f24e;--on-accent:#0b0c0e}
+  *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--body);
-    font:16.5px/1.65 var(--font);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-  h1,h2,h3,h4{color:var(--ink);margin:0;letter-spacing:-.02em;line-height:1.2;font-weight:800}
-  p{margin:0 0 16px;text-wrap:pretty}
-  .wrap > p:last-child{margin-bottom:0}
-  a{color:var(--accent-ink);text-decoration:none}
-  a:hover{text-decoration:underline}
-  strong{color:var(--ink);font-weight:700}
-  :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-
-  .btn,.cta,details.howto summary,.copy,.qrbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn);padding:0 20px;border-radius:999px;border:1px solid transparent;font:700 14px/1 var(--font);white-space:nowrap;cursor:pointer;transition:transform .4s var(--ease),border-color .3s,color .3s,filter .3s}
-  .btn.p,.cta,.copy.big{background:var(--accent);color:var(--on-accent)}
-  .btn.p:hover,.cta:hover,.copy.big:hover{filter:brightness(1.06);transform:translateY(-2px);text-decoration:none;color:var(--on-accent)}
-  .btn.g,details.howto summary,.copy,.qrbtn{background:var(--surface);border-color:var(--line2);color:var(--ink)}
-  .btn.g:hover,details.howto summary:hover,.copy:hover,.qrbtn:hover{border-color:var(--accent-line);text-decoration:none}
-  .btn:active,.cta:active,.copy:active,.qrbtn:active{transform:translateY(0) scale(.98)}
-  .copy,.qrbtn{height:var(--btn-s);padding:0 16px;font-size:var(--fs-s);font-weight:600}
-  .copy.big{height:var(--btn);padding:0 20px;font-size:14px;font-weight:700}
-  .copy.done{color:var(--accent-ink);border-color:var(--accent-line)}
-  .copy.big.done{color:var(--on-accent);border-color:transparent}
-
-  .label{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:72px}
-  .brand{font-weight:800;font-size:16px;letter-spacing:-.01em;color:var(--ink)}
-  .brand:hover{color:var(--accent-ink);text-decoration:none}
-  .langbar{position:relative;z-index:10}
-  @media (max-width:520px){.topbar{margin-bottom:48px}}
-  .langbtn{display:inline-flex;align-items:center;gap:8px;height:var(--btn-s);background:var(--surface);color:var(--body);border:1px solid var(--line2);border-radius:999px;font:600 var(--fs-s) var(--font);padding:0 14px 0 11px;cursor:pointer;transition:border-color .3s,color .3s}
-  .langbtn:hover,.langbtn[aria-expanded="true"]{border-color:var(--accent-line);color:var(--ink)}
-  .langbtn::after{content:"";width:6px;height:6px;margin-left:3px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-2px) rotate(45deg)}
-  .flag{width:20px;height:15px;flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line2)}
-  .langlist{position:absolute;right:0;top:calc(100% + 6px);min-width:180px;margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:0 14px 36px rgba(0,0,0,.28)}
-  .langlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r3);font:600 14px var(--font);color:var(--body);cursor:pointer;white-space:nowrap}
-  .langlist li:hover,.langlist li:focus{background:var(--surface2);color:var(--ink);outline:none}
-  .langlist li[aria-selected="true"]{color:var(--accent-ink)}
-
-  header{padding:20px 0 8px}
-  header .label{margin-bottom:16px}
-  header h1{font-size:clamp(36px,6.5vw,56px);letter-spacing:-.035em}
-  header .lede{max-width:720px;margin:16px 0 0;color:var(--mut);font-size:18px;line-height:1.6}
-  .cta{margin-top:28px}
-
-  .apps{margin-top:36px}
-  .apps .label{margin-bottom:12px}
-  .appgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  @media (max-width:820px){.appgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:480px){.appgrid{grid-template-columns:1fr}}
-  .app{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:14px;color:var(--body);transition:border-color .3s,transform .4s var(--ease)}
-  .app:hover{border-color:var(--accent-line);transform:translateY(-2px);text-decoration:none}
-  .atop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-  .aname{font-weight:700;color:var(--ink);font-size:15px;line-height:1.3}
-  .astar{font-size:var(--fs-s);font-weight:700;color:var(--accent-ink);white-space:nowrap}
-  .adesc{font-size:var(--fs-s);color:var(--mut);line-height:1.45}
-  .anum{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
-  .alink{margin-top:auto;padding-top:6px;font-size:var(--fs-s);font-weight:700;color:var(--accent-ink)}
-  .alink::after{content:" ↗"}
-
-  section{padding:56px 0}
-  .wrap > h2{font-size:26px;margin-bottom:16px}
-  .lead{color:var(--body);max-width:68ch}
-  .mut{color:var(--mut)}
-  .author{float:left;width:250px;height:auto;object-fit:cover;margin:7px 24px 0 0;border-radius:var(--r2);border:1px solid var(--line2)}
-  .author + p{margin-top:0}
-  .wrap:has(> .author)::after{content:"";display:block;clear:both}
-  @media (max-width:520px){.author{width:150px;margin-right:16px}}
-  .divider{height:1px;background:var(--line);max-width:calc(var(--maxw) - 48px);margin:0 auto}
-
-  ul.points{list-style:none;padding:0;margin:0}
-  ul.points li{position:relative;padding:5px 0 5px 22px;color:var(--body)}
-  ul.points li::before{content:"";position:absolute;left:2px;top:calc(5px + .5lh - 3px);width:6px;height:6px;border-radius:50%;background:var(--accent)}
-
-  .give{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:16px}
-  .give + .give{margin-top:12px}
-  .ghead{margin-bottom:8px}
-  .ghead h3{font-size:18px;font-weight:700}
-  .give > p.lead{margin-bottom:12px}
-  .give > .pmeth{margin-top:-4px}
-  .give > .mut{margin:20px 0 12px}
-  .sub{font-size:var(--fs-m);font-weight:700;color:var(--ink);margin:24px 0 10px;letter-spacing:0}
-
-  ol.flow{margin:0 0 16px;padding:0;list-style:none;counter-reset:f}
-  ol.flow li{counter-increment:f;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:4px 0;color:var(--body)}
-  ol.flow li::before,ol.steps li::before{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;justify-content:center}
-  ol.flow li::before{content:counter(f);display:inline-flex}
-
-  .world,.fee{font-size:var(--fs-m);border-radius:var(--r2);padding:12px 16px}
-  .world{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--ink);margin:4px 0 12px}
-  .fee{background:var(--surface2);border:1px solid var(--line);color:var(--body);margin:0}
-  .pnotes{display:grid;gap:8px;margin-top:12px}
-
-  .wcard{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px;margin:12px 0}
-  .wcard.mine{border-color:var(--accent-line)}
-  .whead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-  .wicon{width:28px;height:28px;flex:none}
-  .wcoin{font-weight:800;color:var(--ink);font-size:16px}
-  .wnet{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 10px}
-  .whead .qrbtn{margin-left:auto}
-  .wlabel{font-size:var(--fs-s);color:var(--mut);margin-bottom:6px}
-  .wfield{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r3);padding:6px 6px 6px 14px}
-  .wfield code{flex:1;min-width:0;font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all}
-  .anote{font-size:var(--fs-s);color:var(--mut);margin-top:8px}
-  .wcard:not(.mine) .whead{padding-right:7px}
-  .wcard:not(.mine) .qrbtn,.wcard:not(.mine) .copy{width:176px}
-  @media (max-width:520px){.wcard:not(.mine) .whead{padding-right:0}.wcard:not(.mine) .whead .qrbtn{width:calc(100% - 22px);margin:0 11px}.wcard:not(.mine) .wfield{flex-wrap:wrap;padding:10px}.wcard:not(.mine) .wfield code{flex-basis:100%}.wcard:not(.mine) .copy{width:100%}}
-
-  .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-  .ptab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--surface2);border:1px solid var(--line2);color:var(--ink);font:700 14px var(--font);padding:8px 14px;border-radius:var(--r2);cursor:pointer;transition:border-color .3s,background .3s}
-  .ptab:hover{border-color:var(--accent-line)}
-  .ptab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
-  .tmin{font-size:12px;font-weight:600;color:var(--mut)}
-  .ptab[aria-selected="true"] .tmin{color:var(--accent-ink)}
-  .ppanel{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
-  .ppanel[hidden]{display:none}
-  .phead{display:flex;gap:14px;align-items:center}
-  .phead .pinfo{flex:1;min-width:0}
-  .ppanel .btn.p{flex:none;gap:5px}
-  .ppanel .btn.p::after{content:"↗"}
-  .pmeth{font-size:var(--fs-s);color:var(--mut)}
-  .pnote{font-size:var(--fs-s);margin-top:4px;color:var(--body)}
-  .pnote.ok{color:var(--accent-ink)}
-  .pnote .copy{margin-left:6px}
-  @media (max-width:520px){.phead{flex-wrap:wrap}.ppanel .btn.p{width:100%}}
-
-  details.howto{margin-top:16px}
-  details.howto summary{list-style:none;font-size:14px}
-  details.howto summary::-webkit-details-marker{display:none}
-  details.howto summary::before{content:"▸";color:var(--accent-ink)}
-  details.howto[open] summary::before{content:"▾"}
-  .act{position:relative;margin-top:16px}
-  .act > details.howto{margin-top:0}
-  .act > .btn{position:absolute;top:0;right:0}
-  @media (max-width:520px){.act{display:flex;flex-direction:column;gap:10px}.act > .btn{position:static;order:-1}}
-  ol.steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
-  ol.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:14px;font-size:var(--fs-m);line-height:1.55;color:var(--body);display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;row-gap:12px}
-  ol.steps li::before{content:counter(s)}
-  ol.steps li > span{align-self:center}
-  ol.steps li > a{grid-column:2}
-  ol.steps img{display:block;width:auto;max-width:100%;border-radius:var(--r3);border:1px solid var(--line2)}
-  @media (max-width:520px){ol.steps li > a{grid-column:1 / -1}}
-
-  .qrmodal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
-  .qrmodal[hidden]{display:none}
-  .qrbox{position:relative;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:24px;width:100%;max-width:360px;text-align:center}
-  .qrnet{font-weight:800;color:var(--ink);font-size:18px;margin-bottom:12px}
-  #qrimg{display:block;width:100%;max-width:280px;aspect-ratio:1;background:#fff;border-radius:var(--r2);padding:10px;margin:0 auto 12px}
-  #qraddr{display:block;font:13px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;margin-bottom:12px}
-  .qrclose{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
-  .qrbox .copy.big{width:100%}
-
-  .costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  @media (max-width:700px){.costs{grid-template-columns:1fr}}
-  .cost{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
-  .cost p{margin:4px 0 0;font-size:var(--fs-m);color:var(--body)}
-  .chead{display:flex;justify-content:space-between;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
-  .cname{font-weight:700;color:var(--ink)}
-  .camt{font-weight:800;color:var(--accent-ink);white-space:nowrap}
-  .camt span{font-weight:600;font-size:var(--fs-s);color:var(--mut)}
-
-  .faq details{border-top:1px solid var(--line)}
-  .faq details:last-child{border-bottom:1px solid var(--line)}
-  .faq summary{cursor:pointer;list-style:none;padding:16px 30px 16px 0;font-weight:700;color:var(--ink);position:relative}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";position:absolute;right:4px;top:13px;font-size:21px;font-weight:600;color:var(--accent-ink)}
-  .faq details[open] summary::after{content:"−"}
-  .faq details p{margin:0 0 16px;color:var(--body);max-width:68ch}
-
-  footer{padding:56px 0 64px}
-  footer .ty{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-  footer p{color:var(--mut);margin:8px 0 0}
-  footer .links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:var(--fs-m)}
+  body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);background:rgba(11,12,14,.7);border-bottom:1px solid var(--border)}
+  header .wrap{display:flex;align-items:center;gap:16px;height:60px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .logo img{width:26px;height:26px}
+  nav{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:14px;color:var(--muted)}
+  nav a:hover{color:var(--text)}
+  nav .hide-s{display:inline}
+  .langsel{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px;cursor:pointer}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--on-accent);font-weight:700;padding:11px 20px;border-radius:10px;font-size:15px;transition:filter .15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .hero{text-align:center;padding:90px 0 70px}
+  .eyebrow{font:600 12px/1 ui-monospace,monospace;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+  .hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:20px auto 0;max-width:18ch}
+  .hero p{color:var(--muted);font-size:19px;max-width:62ch;margin:22px auto 0}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .sub{color:var(--muted);font-size:13px;margin-top:16px}
+  .shot{margin:56px auto 0;max-width:960px;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+  .shot img{display:block;width:100%}
+  section{padding:64px 0}
+  h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.02em;text-align:center}
+  .lead{color:var(--muted);text-align:center;max-width:62ch;margin:14px auto 0}
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:44px}
+  .mode{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .mode .ic{font-size:24px}
+  .mode h3{margin:12px 0 6px;font-size:17px}
+  .mode p{color:var(--muted);font-size:14px}
+  .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 30px;margin-top:44px;list-style:none}
+  .feats li{padding-left:28px;position:relative;color:var(--muted);font-size:15px}
+  .feats li b{color:var(--text)}
+  .feats li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:2px;background:var(--accent)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:44px;counter-reset:s}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--surface2);color:var(--accent);font-weight:800;margin-bottom:12px}
+  .step p{color:var(--muted);font-size:14px}
+  .band{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center}
+  .langs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .langs a{border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:14px;color:var(--muted)}
+  .langs a:hover{border-color:var(--accent);color:var(--text)}
+  .showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:26px;margin-top:44px}
+  .pair{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .pair figcaption{font-size:14px;color:var(--muted);margin-top:14px;text-align:center}
+  .pair .tag{display:inline-block;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 9px;margin-bottom:10px}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ba.stack{grid-template-columns:1fr;gap:12px}
+  .v{position:relative}
+  .v span{position:absolute;top:8px;left:8px;z-index:2;font:600 10px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;background:rgba(11,12,14,.82);color:var(--muted);padding:5px 8px;border-radius:6px}
+  .v video{display:block;width:100%;border-radius:10px;background:#000;max-height:560px;cursor:pointer}
+  .v .snd{position:absolute;top:auto;left:auto;bottom:10px;right:10px;z-index:3;font:600 11px/1 -apple-system,"Segoe UI",sans-serif;background:var(--accent);color:var(--on-accent);padding:6px 9px;border-radius:8px;cursor:pointer;user-select:none;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  .v.on .snd{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:44px}
+  .gallery figure{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .gallery img{display:block;width:100%}
+  .gallery figcaption{padding:12px 14px;font-size:13px;color:var(--muted)}
+  .gallery figcaption b{color:var(--text)}
+  .gallery img{cursor:zoom-in}
+  .featgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:44px}
+  .feat{flex:1 1 300px;max-width:335px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;transition:border-color .15s,transform .15s}
+  .feat:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .feat .fic{font-size:22px;line-height:1;flex-shrink:0;width:40px;height:40px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+  .feat p{color:var(--muted);font-size:14.5px;margin:0}
+  .feat p b{color:var(--text);display:block;margin-bottom:2px}
+  #lightbox{display:none;position:fixed;inset:0;z-index:100;background:rgba(6,7,9,.94);cursor:zoom-out;padding:24px;align-items:center;justify-content:center}
+  #lightbox img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+  footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
+  footer a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+  @media(max-width:640px){nav .hide-s{display:none}}
+.donate,.donate-lang{--line:var(--border);--line2:#343a44;--bg2:var(--bg);--ink:var(--text);--body:#c5ccd6;--mut:var(--muted);--faint:#6b7380;--accent-ink:var(--accent);--accent-soft:rgba(198,242,78,.12);--accent-line:rgba(198,242,78,.34);--r:16px;--r2:12px;--r3:8px;--fs-s:13px;--fs-m:15px;--btn:44px;--btn-s:36px;--maxw:900px;--ease:cubic-bezier(.33,1,.68,1);--font:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+.donate a:not(.btn){color:var(--accent-ink);text-decoration:none}
+.donate a:not(.btn):hover{text-decoration:underline}
+.donate strong{color:var(--ink);font-weight:700}
+.donate :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.donate details.howto summary,.donate .copy,.donate .qrbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn);padding:0 20px;border-radius:999px;border:1px solid transparent;font:700 14px/1 var(--font);white-space:nowrap;cursor:pointer;transition:transform .4s var(--ease),border-color .3s,color .3s,filter .3s}
+.donate .copy.big{background:var(--accent);color:var(--on-accent)}
+.donate .copy.big:hover{filter:brightness(1.06);transform:translateY(-2px);text-decoration:none;color:var(--on-accent)}
+.donate details.howto summary,.donate .copy,.donate .qrbtn{background:var(--surface);border-color:var(--line2);color:var(--ink)}
+.donate details.howto summary:hover,.donate .copy:hover,.donate .qrbtn:hover{border-color:var(--accent-line);text-decoration:none}
+.donate .copy:active,.donate .qrbtn:active{transform:translateY(0) scale(.98)}
+.donate .copy,.donate .qrbtn{height:var(--btn-s);padding:0 16px;font-size:var(--fs-s);font-weight:600}
+.donate .copy.big{height:var(--btn);padding:0 20px;font-size:14px;font-weight:700}
+.donate .copy.done{color:var(--accent-ink);border-color:var(--accent-line)}
+.donate .copy.big.done{color:var(--on-accent);border-color:transparent}
+.donate .label{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.donate-lang .langbar{position:relative;z-index:10}
+.donate-lang .langbtn{display:inline-flex;align-items:center;gap:8px;height:var(--btn-s);background:var(--surface);color:var(--body);border:1px solid var(--line2);border-radius:999px;font:600 var(--fs-s) var(--font);padding:0 14px 0 11px;cursor:pointer;transition:border-color .3s,color .3s}
+.donate-lang .langbtn:hover,.donate-lang .langbtn[aria-expanded="true"]{border-color:var(--accent-line);color:var(--ink)}
+.donate-lang .langbtn::after{content:"";width:6px;height:6px;margin-left:3px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-2px) rotate(45deg)}
+.donate-lang .flag{width:20px;height:15px;flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line2)}
+.donate-lang .langlist{position:absolute;right:0;top:calc(100% + 6px);min-width:180px;margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.donate-lang .langlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r3);font:600 14px var(--font);color:var(--body);cursor:pointer;white-space:nowrap}
+.donate-lang .langlist li:hover,.donate-lang .langlist li:focus{background:var(--surface2);color:var(--ink);outline:none}
+.donate-lang .langlist li[aria-selected="true"]{color:var(--accent-ink)}
+.donate .apps{margin-top:36px}
+.donate .apps .label{margin-bottom:12px}
+.donate .appgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.donate .appgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.donate .appgrid{grid-template-columns:1fr}}
+.donate .app{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:14px;color:var(--body);transition:border-color .3s,transform .4s var(--ease)}
+.donate .app:hover{border-color:var(--accent-line);transform:translateY(-2px);text-decoration:none}
+.donate .atop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.donate .aname{font-weight:700;color:var(--ink);font-size:15px;line-height:1.3}
+.donate .astar{font-size:var(--fs-s);font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.donate .adesc{font-size:var(--fs-s);color:var(--mut);line-height:1.45}
+.donate .anum{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+.donate .alink{margin-top:auto;padding-top:6px;font-size:var(--fs-s);font-weight:700;color:var(--accent-ink)}
+.donate .alink::after{content:" ↗"}
+.donate .mut{color:var(--mut)}
+.donate .author{float:left;width:250px;height:auto;object-fit:cover;margin:7px 24px 0 0;border-radius:var(--r2);border:1px solid var(--line2)}
+.donate .author + p{margin-top:0}
+.donate .wrap:has(> .author)::after{content:"";display:block;clear:both}
+@media (max-width:520px){.donate .author{width:150px;margin-right:16px}}
+.donate .divider{height:1px;background:var(--line);max-width:calc(var(--maxw) - 48px);margin:0 auto}
+.donate ul.points{list-style:none;padding:0;margin:0}
+.donate ul.points li{position:relative;padding:5px 0 5px 22px;color:var(--body)}
+.donate ul.points li::before{content:"";position:absolute;left:2px;top:calc(5px + .5lh - 3px);width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.donate .give{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:16px}
+.donate .give + .give{margin-top:12px}
+.donate .ghead{margin-bottom:8px}
+.donate .ghead h3{font-size:18px;font-weight:700}
+.donate .give > p{margin-bottom:12px}
+.donate .give > .pmeth{margin-top:-4px}
+.donate .give > .mut{margin:20px 0 12px}
+.donate .dsub{font-size:var(--fs-m);font-weight:700;color:var(--ink);margin:24px 0 10px;letter-spacing:0}
+.donate ol.flow{margin:0 0 16px;padding:0;list-style:none;counter-reset:f}
+.donate ol.flow li{counter-increment:f;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:4px 0;color:var(--body)}
+.donate ol.flow li::before,.donate ol.dsteps li::before{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;justify-content:center}
+.donate ol.flow li::before{content:counter(f);display:inline-flex}
+.donate .world,.donate .fee{font-size:var(--fs-m);border-radius:var(--r2);padding:12px 16px}
+.donate .world{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--ink);margin:4px 0 12px}
+.donate .fee{background:var(--surface2);border:1px solid var(--line);color:var(--body);margin:0}
+.donate .pnotes{display:grid;gap:8px;margin-top:12px}
+.donate .wcard{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px;margin:12px 0}
+.donate .wcard.mine{border-color:var(--accent-line)}
+.donate .whead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.donate .wicon{width:28px;height:28px;flex:none}
+.donate .wcoin{font-weight:800;color:var(--ink);font-size:16px}
+.donate .wnet{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 10px}
+.donate .whead .qrbtn{margin-left:auto}
+.donate .wlabel{font-size:var(--fs-s);color:var(--mut);margin-bottom:6px}
+.donate .wfield{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r3);padding:6px 6px 6px 14px}
+.donate .wfield code{flex:1;min-width:0;font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.donate .anote{font-size:var(--fs-s);color:var(--mut);margin-top:8px}
+.donate .wcard:not(.mine) .whead{padding-right:7px}
+.donate .wcard:not(.mine) .qrbtn,.donate .wcard:not(.mine) .copy{width:176px}
+@media (max-width:520px){.donate .wcard:not(.mine) .whead{padding-right:0}.donate .wcard:not(.mine) .whead .qrbtn{width:calc(100% - 22px);margin:0 11px}.donate .wcard:not(.mine) .wfield{flex-wrap:wrap;padding:10px}.donate .wcard:not(.mine) .wfield code{flex-basis:100%}.donate .wcard:not(.mine) .copy{width:100%}}
+.donate .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.donate .ptab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--surface2);border:1px solid var(--line2);color:var(--ink);font:700 14px var(--font);padding:8px 14px;border-radius:var(--r2);cursor:pointer;transition:border-color .3s,background .3s}
+.donate .ptab:hover{border-color:var(--accent-line)}
+.donate .ptab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
+.donate .tmin{font-size:12px;font-weight:600;color:var(--mut)}
+.donate .ptab[aria-selected="true"] .tmin{color:var(--accent-ink)}
+.donate .ppanel{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+.donate .ppanel[hidden]{display:none}
+.donate .phead{display:flex;gap:14px;align-items:center}
+.donate .phead .pinfo{flex:1;min-width:0}
+.donate .ppanel .btn.primary{flex:none;gap:5px}
+.donate .ppanel .btn.primary::after{content:"↗"}
+.donate .pmeth{font-size:var(--fs-s);color:var(--mut)}
+.donate .pnote{font-size:var(--fs-s);margin-top:4px;color:var(--body)}
+.donate .pnote.ok{color:var(--accent-ink)}
+.donate .pnote .copy{margin-left:6px}
+@media (max-width:520px){.donate .phead{flex-wrap:wrap}.donate .ppanel .btn.primary{width:100%}}
+.donate details.howto{margin-top:16px}
+.donate details.howto summary{list-style:none;font-size:14px}
+.donate details.howto summary::-webkit-details-marker{display:none}
+.donate details.howto summary::before{content:"▸";color:var(--accent-ink)}
+.donate details.howto[open] summary::before{content:"▾"}
+.donate .act{position:relative;margin-top:16px}
+.donate .act > details.howto{margin-top:0}
+.donate .act > .btn{position:absolute;top:0;right:0}
+@media (max-width:520px){.donate .act{display:flex;flex-direction:column;gap:10px}.donate .act > .btn{position:static;order:-1}}
+.donate ol.dsteps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.donate ol.dsteps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:14px;font-size:var(--fs-m);line-height:1.55;color:var(--body);display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;row-gap:12px}
+.donate ol.dsteps li::before{content:counter(s)}
+.donate ol.dsteps li > span{align-self:center}
+.donate ol.dsteps li > a{grid-column:2}
+.donate ol.dsteps img{display:block;width:auto;max-width:100%;border-radius:var(--r3);border:1px solid var(--line2)}
+@media (max-width:520px){.donate ol.dsteps li > a{grid-column:1 / -1}}
+.donate .qrmodal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.donate .qrmodal[hidden]{display:none}
+.donate .qrbox{position:relative;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:24px;width:100%;max-width:360px;text-align:center}
+.donate .qrnet{font-weight:800;color:var(--ink);font-size:18px;margin-bottom:12px}
+.donate #qrimg{display:block;width:100%;max-width:280px;aspect-ratio:1;background:#fff;border-radius:var(--r2);padding:10px;margin:0 auto 12px}
+.donate #qraddr{display:block;font:13px ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;margin-bottom:12px}
+.donate .qrclose{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
+.donate .qrbox .copy.big{width:100%}
+.donate .costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.donate .costs{grid-template-columns:1fr}}
+.donate .cost{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+.donate .cost p{margin:4px 0 0;font-size:var(--fs-m);color:var(--body)}
+.donate .chead{display:flex;justify-content:space-between;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+.donate .cname{font-weight:700;color:var(--ink)}
+.donate .camt{font-weight:800;color:var(--accent-ink);white-space:nowrap}
+.donate .camt span{font-weight:600;font-size:var(--fs-s);color:var(--mut)}
+.donate .dfoot{padding:56px 0 64px}
+.donate .dfoot .ty{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.donate .dfoot p{color:var(--mut);margin:8px 0 0}
+.donate .dfoot .links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:var(--fs-m)}
+.donate .lavaq{margin:10px 0 0;font-size:var(--fs-s);color:var(--body)}
+.donate .lavaq a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+:where(.donate) p{margin:1em 0}
+.donate #faq details{border-bottom:1px solid var(--line)}
+.donate #faq details:first-of-type{border-top:1px solid var(--line)}
+.donate #faq summary{list-style:none;cursor:pointer;padding:18px 36px 18px 0;font-weight:700;font-size:17px;position:relative;color:var(--ink)}
+.donate #faq summary::-webkit-details-marker{display:none}
+.donate #faq summary::after{content:'+';position:absolute;right:4px;top:14px;font-size:24px;color:var(--mut);font-weight:400}
+.donate #faq details[open] summary::after{content:'−'}
+.donate .answer{padding:0 0 20px;color:var(--mut);max-width:48em}
+.donate .answer p{margin:0 0 10px}
+.donate .answer b{color:var(--ink)}
+.donate .answer ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.donate .hero .apps{text-align:left}
 </style>
 </head>
-<body>
-
-  <header>
-    <div class="wrap">
-    <div class="topbar">
-      <a class="brand" href="./">Dub Studio</a>
-      <div class="langbar">
-        <button id="lang" class="langbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langlist" aria-label="Language"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/us.svg" alt=""><span class="lname">English</span></button>
-        <ul id="langlist" class="langlist" role="listbox" aria-label="Language" hidden>
-          <li role="option" tabindex="-1" data-lang="en"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/us.svg" alt="">English</li>
-          <li role="option" tabindex="-1" data-lang="ru"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/ru.svg" alt="">Русский</li>
-          <li role="option" tabindex="-1" data-lang="zh"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/cn.svg" alt="">中文</li>
-          <li role="option" tabindex="-1" data-lang="ja"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/jp.svg" alt="">日本語</li>
-          <li role="option" tabindex="-1" data-lang="ko"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/kr.svg" alt="">한국어</li>
-          <li role="option" tabindex="-1" data-lang="pt"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/br.svg" alt="">Português</li>
-          <li role="option" tabindex="-1" data-lang="es"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/es.svg" alt="">Español</li>
-          <li role="option" tabindex="-1" data-lang="fr"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/fr.svg" alt="">Français</li>
-        </ul>
-      </div>
+<body data-hub-app="dub">
+<header><div class="wrap">
+  <a class="logo" href="./"><img src="favicon.svg" alt="Dub Studio"/>Dub Studio</a>
+  <nav>
+    <a href="https://github.com/timoncool/dub-studio">GitHub</a>
+    <div class="donate-lang">
+<div class="langbar">
+  <button id="lang" class="langbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langlist" aria-label="Language"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/us.svg" alt=""><span class="lname">English</span></button>
+  <ul id="langlist" class="langlist" role="listbox" aria-label="Language" hidden>
+    <li role="option" tabindex="-1" data-lang="en"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/us.svg" alt="">English</li>
+    <li role="option" tabindex="-1" data-lang="ru"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/ru.svg" alt="">Русский</li>
+    <li role="option" tabindex="-1" data-lang="zh"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/cn.svg" alt="">中文</li>
+    <li role="option" tabindex="-1" data-lang="ja"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/jp.svg" alt="">日本語</li>
+    <li role="option" tabindex="-1" data-lang="ko"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/kr.svg" alt="">한국어</li>
+    <li role="option" tabindex="-1" data-lang="pt"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/br.svg" alt="">Português</li>
+    <li role="option" tabindex="-1" data-lang="es"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/es.svg" alt="">Español</li>
+    <li role="option" tabindex="-1" data-lang="fr"><img class="flag" src="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3/fr.svg" alt="">Français</li>
+  </ul>
+</div>
     </div>
+  </nav>
+</div></header>
+
+<main class="wrap donate">
+  <section class="hero">
     <span class="label" data-i18n="eyebrow">Free &amp; open source</span>
     <h1 data-i18n="title">Support the work</h1>
-    <p class="lede" data-i18n="lede">I build free apps that run on your own computer: music, dubbing, voice and more.</p>
+    <p class="lead lede" data-i18n="lede">I build free apps that run on your own computer: music, dubbing, voice and more.</p>
     <div class="apps">
       <div class="label" data-i18n="apps_label">Featured apps</div>
       <div class="appgrid">
@@ -236,21 +269,18 @@
         <a class="app" href="https://github.com/timoncool" target="_blank" rel="noopener"><span class="anum" id="stars-total">★ 3 000+</span><span class="adesc" data-i18n="stars_total">stars in total</span><span class="alink" data-i18n="apps_all">All projects on GitHub</span></a>
       </div>
     </div>
-    <a class="cta" data-hub-b="b17" href="#give" data-i18n="how_h">How to donate</a>
-    </div>
-  </header>
+    <div class="cta"><a class="btn primary" data-hub-b="b17" href="#give" data-i18n="how_h">How to donate</a></div>
+  </section>
 
   <section>
-    <div class="wrap">
       <h2 data-i18n="why_h">Why it matters</h2>
-      <p class="lead" data-i18n="why_p1">Open source feels free because downloading it never asks for your card. That's the point. It's also the catch: building the apps, fixing bugs every week, answering issues, and shipping for Windows, Linux and macOS take real time, and real money in tools, before a single new feature.</p>
-    </div>
+      <p data-i18n="why_p1">Open source feels free because downloading it never asks for your card. That's the point. It's also the catch: building the apps, fixing bugs every week, answering issues, and shipping for Windows, Linux and macOS take real time, and real money in tools, before a single new feature.</p>
   </section>
 
   <div class="divider"></div>
 
   <section>
-    <div class="wrap" id="community" hidden>
+      <div id="community" hidden>
       <h2 id="comm-h">You'd be in good company</h2>
       <p class="world" id="comm-p" style="font-size:16.5px;line-height:1.6;margin:16px 0 0">Right now these apps are used by <strong>—</strong> people. Your support helps every one of them.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px">
@@ -259,52 +289,19 @@
         <div class="cost"><span class="camt" id="c-releases" style="font-size:24px">—</span><div class="cname" id="comm-releases-l" style="margin-top:4px">releases shipped</div></div>
       </div>
       <p style="margin:16px 0 0"><a href="stats.html" id="comm-see" data-hub-b="to-stats">See the open stats →</a></p>
-    </div>
+      </div>
   </section>
 
   <div class="divider"></div>
 
   <section id="give">
-    <div class="wrap">
       <h2 data-i18n="how_h">How to donate</h2>
 
-      <div class="give">
-        <div class="ghead"><h3 data-i18n="dalink_h">Bank card</h3></div>
-        <p class="lead" data-i18n="dalink_p">The simplest option: a regular payment page.</p>
-        <div class="pmeth" data-i18n="dalink_meth">Visa / Mastercard from any country, in USD or EUR</div>
-        <div class="act">
-          <details class="howto"><summary data-i18n="howto">Instructions</summary>
-            <ol class="steps">
-              <li><span data-i18n="dl_1">Step 1</span><a href="donate-img/dalink-1.png" target="_blank" rel="noopener"><img src="donate-img/dalink-1.png" alt="dalink, step 1" loading="lazy"></a></li>
-              <li><span data-i18n="dl_2">Step 2</span><a href="donate-img/dalink-2.png" target="_blank" rel="noopener"><img src="donate-img/dalink-2.png" alt="dalink, step 2" loading="lazy"></a></li>
-              <li><span data-i18n="dl_3">Step 3</span></li>
-            </ol>
-          </details>
-          <a class="btn p" data-hub-b="b1" href="https://dalink.to/nerual_dreming" target="_blank" rel="noopener" data-i18n="dalink_btn">Donate by card</a>
-        </div>
-      </div>
-
-      <div class="give">
-        <div class="ghead"><h3 data-i18n="boosty_h">Monthly subscription by card</h3></div>
-        <p class="lead" data-i18n="boosty_p">A monthly subscription or a one-time donation, whichever you prefer.</p>
-        <div class="pmeth" data-i18n="boosty_meth">Visa / Mastercard from any country, in USD or EUR</div>
-        <div class="act">
-          <details class="howto"><summary data-i18n="howto">Instructions</summary>
-            <ol class="steps">
-              <li><span data-i18n="bs_1">Step 1</span><a href="donate-img/boosty-1.png" target="_blank" rel="noopener"><img src="donate-img/boosty-1.png" alt="Boosty, step 1" loading="lazy"></a></li>
-              <li><span data-i18n="bs_2">Step 2</span><a href="donate-img/boosty-2.png" target="_blank" rel="noopener"><img src="donate-img/boosty-2.png" alt="Boosty, step 2" loading="lazy"></a></li>
-              <li><span data-i18n="bs_3">Step 3</span></li>
-              <li><span data-i18n="bs_4">Step 4</span></li>
-            </ol>
-          </details>
-          <a class="btn p" data-hub-b="b2" href="https://boosty.to/neuro_art" target="_blank" rel="noopener" data-i18n="boosty_btn">Subscribe on Boosty</a>
-        </div>
-      </div>
-
       <div class="give" id="lava">
-        <div class="ghead"><h3 data-i18n="lava_h">Card, PayPal or a local method — from any country</h3></div>
-        <p data-i18n="lava_p">A one-time donation on lava.top. Choose your currency: the page shows the ways to pay that work for it.</p>
-        <div class="pmeth" data-i18n="lava_meth">Visa · Mastercard · UnionPay · JCB · American Express · PayPal</div>
+        <div class="ghead"><h3 data-i18n="lava_h">One-time donation — from any country, including mainland China</h3></div>
+        <p data-i18n="lava_p">lava.top is an international platform for paying creators, open in 95+ countries. Pick an amount and pay once: no account and no subscription, you only enter your email for the receipt.</p>
+        <div class="pmeth" data-i18n="lava_meth">Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP</div>
+        <p class="lavaq"><span data-i18n="lava_q">Donate in:</span> <a href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD" target="_blank" rel="noopener" data-i18n="lava_usd">Dollars</a> · <a href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=EUR" target="_blank" rel="noopener" data-i18n="lava_eur">Euros</a> · <a href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=RUB" target="_blank" rel="noopener" data-i18n="lava_rub">Rubles</a></p>
         <div class="act">
           <details class="howto"><summary data-i18n="howto">Instructions</summary>
             <ol class="dsteps">
@@ -317,9 +314,59 @@
         </div>
       </div>
 
+      <div class="give" id="lava-sub">
+        <div class="ghead"><h3 data-i18n="lavasub_h">Monthly support — from any country, including mainland China</h3></div>
+        <p data-i18n="lavasub_p">The same lava.top. A regular donation charged automatically every month; cancel at any time. It gives no rewards: it pays for the tools and time all of this runs on, so updates come out more often.</p>
+        <div class="pmeth" data-i18n="lavasub_meth">Visa · Mastercard · PayPal · JCB · Diners Club · Discover</div>
+        <p class="lavaq"><span data-i18n="lava_subq">Tiers:</span> <a href="https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/9f269d58-7ddd-4e81-9b51-2a9548c39935?currency=USD" target="_blank" rel="noopener">Friend $5</a> · <a href="https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/2e916256-9b9d-4897-a813-af9f721dd046?currency=USD" target="_blank" rel="noopener">Supporter $10</a> · <a href="https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/b117c160-e157-4c6a-94b3-20654acab880?currency=USD" target="_blank" rel="noopener">Champion $25</a> · <a href="https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/bca5ac55-c14c-4c01-8c20-e321d910f8fd?currency=USD" target="_blank" rel="noopener">Patron $50</a></p>
+        <div class="act">
+          <details class="howto"><summary data-i18n="howto">Instructions</summary>
+            <ol class="dsteps">
+              <li><span data-i18n="ls_1">Pick a tier above, then choose how often you are charged.</span><a href="donate-img/lava-sub-1.png" target="_blank" rel="noopener"><img src="donate-img/lava-sub-1.png" alt="lava.top membership, step 1" loading="lazy"></a></li>
+              <li><span data-i18n="ls_2">Choose Card or PayPal and press Pay.</span><a href="donate-img/lava-sub-2.png" target="_blank" rel="noopener"><img src="donate-img/lava-sub-2.png" alt="lava.top membership, step 2" loading="lazy"></a></li>
+            </ol>
+          </details>
+          <a class="btn primary" data-hub-b="b31" href="https://app.lava.top/timoncool?tabId=subscriptions" target="_blank" rel="noopener" data-i18n="lavasub_btn">Subscribe</a>
+        </div>
+      </div>
+
+      <div class="give">
+        <div class="ghead"><h3 data-i18n="dalink_h">One-time donation by card — Russia, Belarus, CIS</h3></div>
+        <p data-i18n="dalink_p">DaLink (by DonationAlerts) is a donation service streamers use. A plain card payment page: enter an amount and pay.</p>
+        <div class="pmeth" data-i18n="dalink_meth">Visa / Mastercard from any country (USD, EUR) · Russian cards (Mir) · SBP · SberPay</div>
+        <div class="act">
+          <details class="howto"><summary data-i18n="howto">Instructions</summary>
+            <ol class="dsteps">
+              <li><span data-i18n="dl_1">Step 1</span><a href="donate-img/dalink-1.png" target="_blank" rel="noopener"><img src="donate-img/dalink-1.png" alt="dalink, step 1" loading="lazy"></a></li>
+              <li><span data-i18n="dl_2">Step 2</span><a href="donate-img/dalink-2.png" target="_blank" rel="noopener"><img src="donate-img/dalink-2.png" alt="dalink, step 2" loading="lazy"></a></li>
+              <li><span data-i18n="dl_3">Step 3</span></li>
+            </ol>
+          </details>
+          <a class="btn primary" data-hub-b="b1" href="https://dalink.to/nerual_dreming" target="_blank" rel="noopener" data-i18n="dalink_btn">Donate</a>
+        </div>
+      </div>
+
+      <div class="give">
+        <div class="ghead"><h3 data-i18n="boosty_h">Monthly support by card — Russia, Belarus, CIS</h3></div>
+        <p data-i18n="boosty_p">Boosty is a platform for supporting creators, like Patreon. You subscribe once and the payment is charged every month; cancel at any time. A one-time donation works there too.</p>
+        <div class="pmeth" data-i18n="boosty_meth">Visa / Mastercard from any country (USD, EUR) · Russian cards (Mir) · SBP · SberPay</div>
+        <div class="act">
+          <details class="howto"><summary data-i18n="howto">Instructions</summary>
+            <ol class="dsteps">
+              <li><span data-i18n="bs_1">Boosty asks you to sign in first: VK, OK, Mail.ru, YouTube, Google, Twitch or a phone number.</span><a href="donate-img/boosty-login.png" target="_blank" rel="noopener"><img src="donate-img/boosty-login.png" alt="Boosty, step 1" loading="lazy"></a></li>
+              <li><span data-i18n="bs_2">One-time donation: press Donate on the page and type any amount (from 10 ₽).</span><a href="donate-img/boosty-en-don-1.png" target="_blank" rel="noopener"><img src="donate-img/boosty-en-don-1.png" data-src-en="donate-img/boosty-en-don-1.png" data-src-ru="donate-img/boosty-ru-don-1.png" alt="Boosty, step 2" loading="lazy"></a></li>
+              <li><span data-i18n="bs_3">From Russia: SBP, or a Russian card — Mir, Visa, Mastercard or SberPay.</span><a href="donate-img/boosty-en-don-2.png" target="_blank" rel="noopener"><img src="donate-img/boosty-en-don-2.png" data-src-en="donate-img/boosty-en-don-2.png" data-src-ru="donate-img/boosty-ru-don-2.png" alt="Boosty, step 3" loading="lazy"></a></li>
+              <li><span data-i18n="bs_4">From any other country: «Bank card outside of Russia», then USD or EUR. The price is in rubles; your bank charges it in your currency.</span><a href="donate-img/boosty-en-don-3.png" target="_blank" rel="noopener"><img src="donate-img/boosty-en-don-3.png" data-src-en="donate-img/boosty-en-don-3.png" data-src-ru="donate-img/boosty-ru-don-3.png" alt="Boosty, step 4" loading="lazy"></a></li>
+              <li><span data-i18n="bs_5">Monthly subscription: press Subscribe on a tier and choose 1, 3, 6 or 12 months. You pay the same way as above and can cancel at any time.</span><a href="donate-img/boosty-en-sub-1.png" target="_blank" rel="noopener"><img src="donate-img/boosty-en-sub-1.png" data-src-en="donate-img/boosty-en-sub-1.png" data-src-ru="donate-img/boosty-ru-sub-1.png" alt="Boosty, step 5" loading="lazy"></a></li>
+            </ol>
+          </details>
+          <a class="btn primary" data-hub-b="b2" href="https://boosty.to/neuro_art" target="_blank" rel="noopener" data-i18n="boosty_btn">Subscribe</a>
+        </div>
+      </div>
+
       <div class="give" id="crypto">
         <div class="ghead"><h3 data-i18n="crypto_h">Crypto, if you already have some</h3></div>
-        <p class="lead" data-i18n="send_p">Send it from any exchange or wallet.</p>
+        <p data-i18n="send_p">Send it from any exchange or wallet.</p>
         <ol class="flow">
           <li data-i18n="send_1">Open Withdraw or Send and choose USDT.</li>
           <li data-i18n="send_2">Choose the TRON (TRC20) network.</li>
@@ -340,25 +387,21 @@
           <div class="wfield"><code data-wallet="eth"></code><button class="copy" data-hub-b="b12" data-wallet-copy="eth">Copy</button></div>
         </div>
       </div>
-    </div>
   </section>
 
   <div class="divider"></div>
 
   <section>
-    <div class="wrap">
       <h2 data-i18n="about_h">Who's behind this</h2>
       <img class="author" src="donate-img/author.webp?v=4" width="500" height="442" alt="Nerual Dreming">
-      <p class="lead" data-i18n="about_p1">About</p>
-      <p class="lead" data-i18n="about_p2">About</p>
-      <p class="lead" data-i18n="about_p3">About</p>
-    </div>
+      <p data-i18n="about_p1">About</p>
+      <p data-i18n="about_p2">About</p>
+      <p data-i18n="about_p3">About</p>
   </section>
 
   <div class="divider"></div>
 
   <section>
-    <div class="wrap">
       <h2 data-i18n="help_h">Other ways to help</h2>
       <ul class="points">
         <li data-i18n="help_1">Star the repository, it's how other people find it</li>
@@ -369,15 +412,13 @@
         <li data-i18n="help_6">Make a video review</li>
         <li data-i18n="help_4">Catch the streams on <a href="https://www.twitch.tv/nerual_dreming">Twitch</a>, <a href="https://www.youtube.com/@nerual_dreming">YouTube</a> or <a href="https://live.vkvideo.ru/nerual_dreming">VK&nbsp;Video</a>, and say hi on <a href="https://t.me/nerual_dreming">Telegram</a>, <a href="https://x.com/nerualdreming">X</a> or <a href="https://vk.com/nerual_dreming">VK</a></li>
       </ul>
-    </div>
   </section>
 
   <div class="divider"></div>
 
   <section>
-    <div class="wrap">
       <h2 data-i18n="does_h">Where the money goes</h2>
-      <p class="lead" data-i18n="cost_intro">What keeping the apps free costs me.</p>
+      <p data-i18n="cost_intro">What keeping the apps free costs me.</p>
       <div class="costs">
         <div class="cost"><div class="chead"><span class="cname" data-i18n="cost_claude_h">Claude Code, Max 20× plan</span><span class="camt">$200 <span data-i18n="per_month">a month</span></span></div><p data-i18n="cost_claude">Claude Code</p></div>
         <div class="cost"><div class="chead"><span class="cname">OpenRouter</span><span class="camt">~$50 <span data-i18n="per_month">a month</span></span></div><p data-i18n="cost_or">OpenRouter</p></div>
@@ -388,33 +429,28 @@
         <div class="cost"><div class="chead"><span class="cname" data-i18n="cost_dom_h">Domains</span></div><p data-i18n="cost_dom">Domains</p></div>
         <div class="cost"><div class="chead"><span class="cname">GitHub Actions</span><span class="camt">$20 <span data-i18n="per_month">a month</span></span></div><p data-i18n="cost_gh">GitHub Actions</p></div>
       </div>
-    </div>
   </section>
 
   <div class="divider"></div>
 
   <section>
-    <div class="wrap">
       <h2 data-i18n="faq_h">Questions</h2>
-      <div class="faq">
-        <details><summary data-i18n="q1">Q1</summary><p data-i18n="a1">A1</p></details>
-        <details><summary data-i18n="q2">Q2</summary><p data-i18n="a2">A2</p></details>
-        <details><summary data-i18n="q3">Q3</summary><p data-i18n="a3">A3</p></details>
-        <details><summary data-i18n="q4">Q4</summary><p data-i18n="a4">A4</p></details>
-        <details><summary data-i18n="q5">Q5</summary><p data-i18n="a5">A5</p></details>
-        <details><summary data-i18n="q6">Q6</summary><p data-i18n="a6">A6</p></details>
+      <div class="faq" id="faq">
+        <details><summary data-i18n="q1">Q1</summary><div class="answer" data-i18n="a1">A1</div></details>
+        <details><summary data-i18n="q2">Q2</summary><div class="answer" data-i18n="a2">A2</div></details>
+        <details><summary data-i18n="q3">Q3</summary><div class="answer" data-i18n="a3">A3</div></details>
+        <details><summary data-i18n="q4">Q4</summary><div class="answer" data-i18n="a4">A4</div></details>
+        <details><summary data-i18n="q5">Q5</summary><div class="answer" data-i18n="a5">A5</div></details>
+        <details><summary data-i18n="q6">Q6</summary><div class="answer" data-i18n="a6">A6</div></details>
       </div>
-    </div>
   </section>
 
 
-  <footer>
-    <div class="wrap">
+  <div class="dfoot">
     <div class="ty" data-i18n="ty">Thank you.</div>
     <p data-i18n="foot_p">Every star, every share and every dollar keeps this free and in everyone's hands.</p>
     <div class="links"><a href="https://www.twitch.tv/nerual_dreming">Twitch</a><a href="https://www.youtube.com/@nerual_dreming">YouTube</a><a href="https://t.me/nerual_dreming">Telegram</a><a href="https://x.com/nerualdreming">X</a><a href="https://vk.com/nerual_dreming">VK</a><a href="https://github.com/timoncool">GitHub</a></div>
-    </div>
-  </footer>
+  </div>
 <div class="qrmodal" id="qrmodal" hidden>
   <div class="qrbox" role="dialog" aria-modal="true" aria-labelledby="qrnet">
     <button class="qrclose" aria-label="Close">×</button>
@@ -442,17 +478,33 @@
 
   var I18N = {
     en:{
-      lava_h:"Card, PayPal or a local method — from any country",
-      lava_p:"A one-time donation on lava.top. Choose your currency: the page shows the ways to pay that work for it.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
+      bs_1:"Boosty asks you to sign in first: VK, OK, Mail.ru, YouTube, Google, Twitch or a phone number.",
+      bs_2:"One-time donation: press Donate on the page and type any amount (from 10 ₽).",
+      bs_3:"From Russia: SBP, or a Russian card — Mir, Visa, Mastercard or SberPay.",
+      bs_4:"From any other country: «Bank card outside of Russia», then USD or EUR. The price is in rubles; your bank charges it in your currency.",
+      bs_5:"Monthly subscription: press Subscribe on a tier and choose 1, 3, 6 or 12 months. You pay the same way as above and can cancel at any time.",
+      lava_q:"Donate in:",
+      lava_usd:"Dollars",
+      lava_eur:"Euros",
+      lava_rub:"Rubles",
+      ls_1:"Pick a tier above, then choose how often you are charged.",
+      ls_2:"Choose Card or PayPal and press Pay.",
+      lavasub_h:"Monthly support — from any country, including mainland China",
+      lavasub_p:"The same lava.top. A regular donation charged automatically every month; cancel at any time. It gives no rewards: it pays for the tools and time all of this runs on, so updates come out more often.",
+      lavasub_btn:"Subscribe",
+      lava_subq:"Tiers:",
+      lava_h:"One-time donation — from any country, including mainland China",
+      lava_p:"lava.top is an international platform for paying creators, open in 95+ countries. Pick an amount and pay once: no account and no subscription, you only enter your email for the receipt.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"Pick an amount and enter your email.",
       lv_2:"Choose the currency.",
       lv_3:"Choose how to pay and press Pay.",
-      lava_btn:"Donate on lava.top",
+      lava_btn:"Donate",
       about_p3:"I don't want premium versions or a split into paying and non-paying users. I want as many people as possible to have access to the newest AI, so everything I make is cross-platform and runs on as much hardware as I can manage: older graphics cards, plain CPUs, Linux, macOS. It takes time, but it's worth it.",
       help_7:"Post what you made in my apps on social media and mention the app's name",
       cost_power_h:"Internet and electricity",
-      boosty_h:"Monthly subscription by card",
+      boosty_h:"Monthly support by card — Russia, Belarus, CIS",
       cost_or:"Cloud models for testing: I check things on other models, close security questions and the tasks Claude refuses to take on, and compare models to pick the best ones.",
       cost_ai_h:"Other AI subscriptions and tests",
       apps_label:"Featured apps",
@@ -510,20 +562,16 @@
       send_2:"Choose the TRON (TRC20) network. Not ERC20, not BEP20, only TRON.",
       send_3:"Paste my address, enter the amount and confirm. The network fee is shown before you send.",
       send_4:"For Bitcoin or Ether, use the addresses below the same way, on the Bitcoin or Ethereum (ERC20) network.",
-      dalink_h:"Bank card",
-      dalink_p:"The simplest option: a regular payment page, nothing to install or copy.",
-      dalink_btn:"Donate by card",
-      dalink_meth:"Visa / Mastercard from any country, in USD, EUR or another currency",
+      dalink_h:"One-time donation by card — Russia, Belarus, CIS",
+      dalink_p:"DaLink (by DonationAlerts) is a donation service streamers use. A plain card payment page: enter an amount and pay.",
+      dalink_btn:"Donate",
+      dalink_meth:"Visa / Mastercard from any country (USD, EUR) · Russian cards (Mir) · SBP · SberPay",
       dl_1:"Type the amount and pick your currency. Name and message are optional; without a name the donation is anonymous. Press DONATE.",
       dl_2:"Choose a bank card, enter your email for the receipt and press the orange button.",
       dl_3:"Enter your card details on the payment page and confirm. Done, thank you!",
-      bs_1:"Press Donate, type any amount (the minimum is tiny) and, if you like, a message.",
-      bs_2:"Boosty asks you to sign in: Google, YouTube, Twitch, VK, Mail.ru or a phone number. It takes a few seconds.",
-      bs_3:"Press Send and choose how to pay.",
-      bs_4:"For a monthly subscription, pick a level on the page (from about $4 a month) and press Subscribe: sign-in and payment are the same.",
-      boosty_p:"On Boosty. If you'd rather not subscribe, you can send a one-time donation there too.",
-      boosty_meth:"Visa / Mastercard from any country, in USD or EUR",
-      boosty_btn:"Subscribe on Boosty",
+      boosty_p:"Boosty is a platform for supporting creators, like Patreon. You subscribe once and the payment is charged every month; cancel at any time. A one-time donation works there too.",
+      boosty_meth:"Visa / Mastercard from any country (USD, EUR) · Russian cards (Mir) · SBP · SberPay",
+      boosty_btn:"Subscribe",
       crypto_h:"Crypto, if you already have some",
       crypto_p:"Straight to the wallet, no middleman fee. Scan a code or copy an address:",
       copy:"Copy", copied:"Copied",
@@ -537,17 +585,33 @@
       foot_p:"Every star, every share and every dollar keeps this going."
     },
     ru:{
-      lava_h:"Карта, PayPal или местный способ — из любой страны",
-      lava_p:"Разовый донат через lava.top. Выберите валюту — страница покажет способы оплаты для неё.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal · «Мир» · СБП",
+      bs_1:"Сначала Boosty попросит войти: VK, OK, Mail.ru, YouTube, Google, Twitch или номер телефона.",
+      bs_2:"Разовый донат: нажмите «Донат» на странице и введите любую сумму (от 10 ₽).",
+      bs_3:"Из России: СБП или карта банка РФ — «Мир», Visa, Mastercard или SberPay.",
+      bs_4:"Из любой другой страны: «Карта банка за пределами РФ», затем USD или EUR. Цена в рублях, банк спишет в вашей валюте.",
+      bs_5:"Ежемесячная подписка: нажмите «Подписаться» на уровне и выберите 1, 3, 6 или 12 месяцев. Оплата так же, как выше; отменить можно в любой момент.",
+      lava_q:"Задонатить в:",
+      lava_usd:"долларах",
+      lava_eur:"евро",
+      lava_rub:"рублях",
+      ls_1:"Выберите уровень выше, затем как часто списывать оплату.",
+      ls_2:"Выберите карту или PayPal и нажмите Pay.",
+      lavasub_h:"Ежемесячная поддержка — из любой страны, в том числе из материкового Китая",
+      lavasub_p:"Та же lava.top. Регулярный донат, который списывается автоматически каждый месяц; отменить можно в любой момент. Наград за него нет: он оплачивает инструменты и время, на которых всё это держится, — так обновления выходят чаще.",
+      lavasub_btn:"Подписаться",
+      lava_subq:"Уровни:",
+      lava_h:"Разовый донат — из любой страны, в том числе из материкового Китая",
+      lava_p:"lava.top — международная площадка для оплаты авторам, работает в 95+ странах. Выберите сумму и заплатите один раз: без регистрации и подписки, нужен только email для чека.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · «Мир» · СБП",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"Выберите сумму и введите email.",
       lv_2:"Выберите валюту.",
       lv_3:"Выберите способ оплаты и нажмите Pay.",
-      lava_btn:"Задонатить на lava.top",
+      lava_btn:"Задонатить",
       about_p3:"Я не хочу делать премиум-версии и делить пользователей на платящих и неплатящих. Я хочу, чтобы как можно больше людей в мире имели доступ к новейшим нейросетям, поэтому всё, что я делаю, кроссплатформенное и работает на максимуме железа: на старых видеокартах, на процессорах, на Linux и macOS. Это отнимает время, но оно того стоит.",
       help_7:"Выложите в соцсети то, что сделали в моих приложениях, и укажите название приложения",
       cost_power_h:"Интернет и электричество",
-      boosty_h:"Ежемесячная подписка картой",
+      boosty_h:"Ежемесячная поддержка картой — Россия, Беларусь, СНГ",
       cost_or:"Облачные нейросети для тестов: проверяю работу на других моделях, закрываю вопросы безопасности и задачи, за которые Claude отказывается браться, сравниваю модели и выбираю лучшие.",
       cost_ai_h:"Другие ИИ-подписки и тесты",
       apps_label:"Избранные приложения",
@@ -605,20 +669,16 @@
       send_2:"Выберите сеть TRON (TRC20). Не ERC20 и не BEP20 — только TRON.",
       send_3:"Вставьте мой адрес, введите сумму и подтвердите. Комиссия сети показывается перед отправкой.",
       send_4:"Биткоин или эфир отправляйте так же — на адреса ниже, в сети Bitcoin или Ethereum (ERC20).",
-      dalink_h:"Банковская карта",
-      dalink_p:"Самый простой вариант: обычная страница оплаты, ничего не нужно ставить или копировать.",
-      dalink_btn:"Поддержать картой",
-      dalink_meth:"Российские карты в рублях и зарубежные Visa / Mastercard в USD, EUR и других валютах",
+      dalink_h:"Разовый донат картой — Россия, Беларусь, СНГ",
+      dalink_p:"DaLink (от DonationAlerts) — сервис донатов, которым пользуются стримеры. Обычная страница оплаты картой: введите сумму и заплатите.",
+      dalink_btn:"Задонатить",
+      dalink_meth:"Visa / Mastercard из любой страны (USD, EUR) · карты РФ («Мир») · СБП · SberPay",
       dl_1:"Введите сумму и выберите валюту. Имя и сообщение — по желанию; без имени донат будет анонимным. Нажмите DONATE.",
       dl_2:"Выберите банковскую карту, введите email для чека и нажмите оранжевую кнопку «Отправить».",
       dl_3:"Введите данные карты на странице оплаты и подтвердите платёж. Готово, спасибо!",
-      bs_1:"Нажмите кнопку доната, введите сумму (от 10 ₽) и, если хотите, сообщение.",
-      bs_2:"Boosty попросит войти: через Google, YouTube, Twitch, VK, Mail.ru, Одноклассники или по номеру телефона. Это пара секунд.",
-      bs_3:"Нажмите «Отправить» и выберите способ оплаты.",
-      bs_4:"Для ежемесячной подписки выберите уровень на странице (от 300 ₽ в месяц) и нажмите «Подписаться» — вход и оплата такие же.",
-      boosty_p:"Оформляется на Boosty. Если подписка не нужна, там же можно отправить разовый донат.",
-      boosty_meth:"СБП и российские карты в рублях, зарубежные Visa / Mastercard в USD или EUR",
-      boosty_btn:"Подписаться на Boosty",
+      boosty_p:"Boosty — площадка для поддержки авторов, как Patreon. Вы подписываетесь один раз, и платёж списывается каждый месяц; отменить можно в любой момент. Там же можно сделать разовый донат.",
+      boosty_meth:"Visa / Mastercard из любой страны (USD, EUR) · карты РФ («Мир») · СБП · SberPay",
+      boosty_btn:"Подписаться",
       crypto_h:"Криптовалюта, если она у вас уже есть",
       crypto_p:"Прямо на кошелёк, без комиссии посредника. Отсканируйте код или скопируйте адрес:",
       copy:"Копировать", copied:"Скопировано",
@@ -632,19 +692,35 @@
       foot_p:"Каждая звезда, каждый репост и каждый доллар помогают этому продолжаться."
     },
     zh:{
-      lava_h:"银行卡、PayPal 或本地支付——任何国家都可以",
-      lava_p:"通过 lava.top 一次性捐助。选择货币后，页面会显示可用的支付方式。",
-      lava_meth:"Visa · Mastercard · 银联 UnionPay · JCB · American Express · PayPal",
+      bs_1:"Boosty 会先要求登录：VK、OK、Mail.ru、YouTube、Google、Twitch 或手机号。",
+      bs_2:"一次性捐助：点击页面上的“捐助”（Донат），输入任意金额（10 卢布起）。",
+      bs_3:"在俄罗斯境内：SBP，或俄罗斯银行卡——Mir、Visa、Mastercard 或 SberPay。",
+      bs_4:"在其他国家：选择“俄罗斯境外银行卡”，再选美元或欧元。价格以卢布计，银行按你的币种扣款。",
+      bs_5:"每月订阅：在档位上点击订阅，选择 1、3、6 或 12 个月。付款方式同上，可随时取消。",
+      lava_q:"捐助币种：",
+      lava_usd:"美元",
+      lava_eur:"欧元",
+      lava_rub:"卢布",
+      ls_1:"在上方选择一个档位，再选择扣款周期。",
+      ls_2:"选择银行卡（Card）或 PayPal，然后点击 Pay。",
+      lavasub_h:"每月支持——任何国家都可以，包括中国大陆",
+      lavasub_p:"同样在 lava.top。每月自动扣款的定期捐助，可随时取消。没有任何回报：它用来支付维持这一切的工具和时间，让更新来得更快。",
+      lavasub_btn:"订阅",
+      lava_subq:"档位：",
+      lava_h:"一次性捐助——任何国家都可以，包括中国大陆",
+      lava_p:"lava.top 是一个面向创作者的国际付款平台，覆盖 95 个以上国家。选好金额，一次付清：无需注册、无需订阅，只需填写邮箱接收收据。",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"选择金额并填写邮箱。",
       lv_2:"选择货币。",
       lv_3:"选择支付方式，然后点击 Pay。",
-      lava_btn:"在 lava.top 捐助",
+      lava_btn:"捐助",
       about_p3:"我不想做高级版，也不想把用户分成付费和不付费两种。我希望让尽可能多的人用上最新的 AI，所以我做的一切都跨平台，并尽量支持更多硬件：老显卡、纯 CPU 环境、Linux、macOS。这很花时间，但值得。",
       help_7:"把你用我的应用做出的作品发到社交媒体上，并注明应用名称",
       cost_power_h:"网费和电费",
       cost_or:"用于测试的云端模型：我在其他模型上验证效果，处理安全相关的问题和 Claude 拒绝接手的任务，并对比各个模型，挑出最好的。",
       cost_ai_h:"其他 AI 订阅和测试",
-      boosty_h:"银行卡按月订阅",
+      boosty_h:"银行卡每月支持——俄罗斯、白俄罗斯、独联体",
       apps_label:"精选应用",
       apps_all:"GitHub 上的全部项目",
       app_yue2:"生成带人声的完整歌曲，乐谱可编辑",
@@ -700,20 +776,16 @@
       send_2:"选择 TRON (TRC20) 网络。不是 ERC20，也不是 BEP20，只能是 TRON。",
       send_3:"粘贴我的地址，输入金额并确认。发送前会显示网络手续费。",
       send_4:"比特币或以太币也一样：使用下方的地址，网络选择 Bitcoin 或 Ethereum (ERC20)。",
-      dalink_h:"银行卡",
-      dalink_p:"最简单的方式：普通的付款页面，无需安装或复制任何东西。",
-      dalink_btn:"用银行卡捐助",
-      dalink_meth:"任何国家的 Visa / Mastercard，美元、欧元或其他货币",
+      dalink_h:"银行卡一次性捐助——俄罗斯、白俄罗斯、独联体",
+      dalink_p:"DaLink（DonationAlerts 旗下）是主播常用的捐助服务。一个普通的银行卡付款页面：输入金额即可付款。",
+      dalink_btn:"捐助",
+      dalink_meth:"Visa / Mastercard，任何国家（美元、欧元）· 俄罗斯银行卡（Mir）· SBP · SberPay",
       dl_1:"输入金额并选择货币。名字和留言可以不填；不填名字就是匿名捐助。点击“DONATE”。",
       dl_2:"选择银行卡，输入用于接收收据的邮箱，然后点击橙色按钮。",
       dl_3:"在付款页面填写银行卡信息并确认。完成，谢谢你！",
-      bs_1:"点击“Donate”，输入任意金额（最低额很小），愿意的话还可以留言。",
-      bs_2:"Boosty 会要求登录：可用 Google、YouTube、Twitch、VK、Mail.ru 或手机号，几秒钟就好。",
-      bs_3:"点击“Send”，选择付款方式。",
-      bs_4:"如需按月订阅，在页面上选择一个档位（约每月 4 美元起），点击“Subscribe”，登录和付款方式相同。",
-      boosty_p:"在 Boosty 上订阅。如果不想订阅，也可以在那里一次性捐助。",
-      boosty_meth:"任何国家的 Visa / Mastercard，美元或欧元",
-      boosty_btn:"在 Boosty 上订阅",
+      boosty_p:"Boosty 是一个支持创作者的平台，类似 Patreon。订阅一次，之后每月自动扣款，可随时取消。也可以在那里一次性捐助。",
+      boosty_meth:"Visa / Mastercard，任何国家（美元、欧元）· 俄罗斯银行卡（Mir）· SBP · SberPay",
+      boosty_btn:"订阅",
       crypto_h:"加密货币，如果你已经有的话",
       crypto_p:"直接到钱包，没有中间商手续费。扫描二维码或复制地址：",
       copy:"复制", copied:"已复制",
@@ -727,19 +799,35 @@
       foot_p:"每一个 star、每一次分享、每一美元，都让这一切得以继续。"
     },
     ja:{
-      lava_h:"カード・PayPal・各国の決済 — どの国からでも",
-      lava_p:"lava.top で一回だけ寄付できます。通貨を選ぶと、使える支払い方法が表示されます。",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
+      bs_1:"Boosty ではまずログインが必要です：VK、OK、Mail.ru、YouTube、Google、Twitch、または電話番号。",
+      bs_2:"一回限りの寄付：ページの「寄付」（Донат）を押し、任意の金額（10 ₽から）を入力します。",
+      bs_3:"ロシア国内から：SBP、またはロシアのカード — Mir、Visa、Mastercard、SberPay。",
+      bs_4:"その他の国から：「ロシア国外の銀行カード」、次に USD か EUR。価格はルーブル建てで、銀行があなたの通貨で引き落とします。",
+      bs_5:"毎月のサブスク：プランの「購読」を押し、1・3・6・12 か月を選びます。支払いは上と同じで、いつでも解約できます。",
+      lava_q:"寄付する通貨：",
+      lava_usd:"米ドル",
+      lava_eur:"ユーロ",
+      lava_rub:"ルーブル",
+      ls_1:"上でプランを選び、引き落としの間隔を選びます。",
+      ls_2:"Card か PayPal を選び、Pay を押します。",
+      lavasub_h:"毎月の支援 — 中国本土を含むどの国からでも",
+      lavasub_p:"同じ lava.top です。毎月自動で引き落とされる定期的な寄付で、いつでも解約できます。特典はありません。すべてを支えるツールと時間に使われ、更新がより早く届きます。",
+      lavasub_btn:"登録する",
+      lava_subq:"プラン：",
+      lava_h:"一回限りの寄付 — 中国本土を含むどの国からでも",
+      lava_p:"lava.top はクリエイターへの支払いのための国際プラットフォームで、95 か国以上で使えます。金額を選んで一度だけ支払います。登録もサブスクも不要で、領収書用のメールアドレスだけ入力します。",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"金額を選び、メールアドレスを入力します。",
       lv_2:"通貨を選びます。",
       lv_3:"支払い方法を選び、Pay を押します。",
-      lava_btn:"lava.top で寄付する",
+      lava_btn:"寄付する",
       about_p3:"プレミアム版を作ったり、ユーザーを有料と無料に分けたりはしたくありません。できるだけ多くの人に最新の AI を使ってほしいので、作るものはすべてクロスプラットフォームにし、古いグラフィックボード、CPU だけのパソコン、Linux、macOS など、できる限り幅広いハードウェアで動くようにしています。手間はかかりますが、その価値はあります。",
       help_7:"私のアプリで作った作品を SNS に投稿して、アプリ名を添えてください",
       cost_power_h:"ネット代と電気代",
       cost_or:"テスト用のクラウドモデルです。ほかのモデルで動作を確かめたり、セキュリティ関連の課題や Claude が引き受けないタスクを片付けたり、モデルを比較して最適なものを選んだりしています。",
       cost_ai_h:"そのほかの AI サブスクリプションとテスト",
-      boosty_h:"カードで月額支援",
+      boosty_h:"カードで毎月の支援 — ロシア・ベラルーシ・CIS",
       apps_label:"注目のアプリ",
       apps_all:"GitHub のすべてのプロジェクト",
       app_yue2:"ボーカル入りのフル楽曲を生成、楽譜も編集可能",
@@ -795,20 +883,16 @@
       send_2:"ネットワークは TRON (TRC20) を選びます。ERC20 でも BEP20 でもなく、TRON だけです。",
       send_3:"私のアドレスを貼り付け、金額を入力して確定します。ネットワーク手数料は送金前に表示されます。",
       send_4:"ビットコインやイーサの場合も同様に、下のアドレスを Bitcoin または Ethereum (ERC20) ネットワークで使います。",
-      dalink_h:"カード払い",
-      dalink_p:"いちばん簡単な方法です。普通の支払いページで、インストールもコピーも不要です。",
-      dalink_btn:"カードで支援",
-      dalink_meth:"世界中の Visa / Mastercard（USD・EUR などの通貨）",
+      dalink_h:"カードで一回限りの寄付 — ロシア・ベラルーシ・CIS",
+      dalink_p:"DaLink（DonationAlerts）は配信者が使う寄付サービスです。シンプルなカード決済ページで、金額を入力して支払います。",
+      dalink_btn:"寄付する",
+      dalink_meth:"Visa / Mastercard（どの国からでも、USD・EUR）· ロシアのカード（Mir）· SBP · SberPay",
       dl_1:"金額を入力し、通貨を選びます。お名前とメッセージは任意で、名前を入れなければ匿名の寄付になります。「DONATE」を押します。",
       dl_2:"銀行カードを選び、領収書を受け取るメールアドレスを入力して、オレンジ色のボタンを押します。",
       dl_3:"支払いページでカード情報を入力し、確定します。これで完了です。ありがとうございます！",
-      bs_1:"「Donate」を押し、好きな金額（最低額はごくわずか）と、必要ならメッセージを入力します。",
-      bs_2:"Boosty へのログインを求められます。Google、YouTube、Twitch、VK、Mail.ru、電話番号のいずれかでログインでき、数秒で済みます。",
-      bs_3:"「Send」を押し、支払い方法を選びます。",
-      bs_4:"毎月の支援なら、ページでプラン（月額約 4 ドルから）を選んで「Subscribe」を押します。ログインと支払いは同じです。",
-      boosty_p:"Boosty で申し込めます。サブスクリプションが不要なら、Boosty から単発の寄付を送ることもできます。",
-      boosty_meth:"世界中の Visa / Mastercard（USD または EUR）",
-      boosty_btn:"Boostyでサブスクライブ",
+      boosty_p:"Boosty は Patreon のようなクリエイター支援プラットフォームです。一度登録すると毎月引き落とされ、いつでも解約できます。一回限りの寄付もできます。",
+      boosty_meth:"Visa / Mastercard（どの国からでも、USD・EUR）· ロシアのカード（Mir）· SBP · SberPay",
+      boosty_btn:"登録する",
       crypto_h:"暗号資産（すでにお持ちの場合）",
       crypto_p:"仲介手数料なしで、ウォレットへ直接。コードを読み取るか、アドレスをコピーしてください：",
       copy:"コピー", copied:"コピーしました",
@@ -822,19 +906,35 @@
       foot_p:"一つひとつのスター、シェア、そして 1 ドルが、この活動を続ける力になっています。"
     },
     ko:{
-      lava_h:"카드, PayPal 또는 현지 결제 — 어느 나라에서나",
-      lava_p:"lava.top에서 한 번 후원할 수 있습니다. 통화를 고르면 쓸 수 있는 결제 방법이 나옵니다.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
+      bs_1:"Boosty는 먼저 로그인을 요청합니다: VK, OK, Mail.ru, YouTube, Google, Twitch 또는 전화번호.",
+      bs_2:"일회성 후원: 페이지에서 «후원»(Донат)을 누르고 금액(10 ₽부터)을 입력하세요.",
+      bs_3:"러시아에서: SBP 또는 러시아 카드 — Mir, Visa, Mastercard, SberPay.",
+      bs_4:"그 밖의 나라에서: «러시아 외 은행 카드», 그다음 USD 또는 EUR. 가격은 루블이며 은행이 내 통화로 결제합니다.",
+      bs_5:"월간 구독: 등급에서 구독을 누르고 1, 3, 6 또는 12개월을 고르세요. 결제는 위와 같고 언제든 해지할 수 있습니다.",
+      lava_q:"후원 통화:",
+      lava_usd:"달러",
+      lava_eur:"유로",
+      lava_rub:"루블",
+      ls_1:"위에서 등급을 고른 뒤 결제 주기를 선택하세요.",
+      ls_2:"Card 또는 PayPal을 고르고 Pay를 누르세요.",
+      lavasub_h:"월간 후원 — 중국 본토를 포함한 어느 나라에서나",
+      lavasub_p:"같은 lava.top입니다. 매달 자동으로 결제되는 정기 후원이며 언제든 해지할 수 있습니다. 보상은 없습니다: 이 모든 것을 떠받치는 도구와 시간에 쓰여 업데이트가 더 자주 나옵니다.",
+      lavasub_btn:"구독하기",
+      lava_subq:"등급:",
+      lava_h:"일회성 후원 — 중국 본토를 포함한 어느 나라에서나",
+      lava_p:"lava.top은 창작자에게 결제하는 국제 플랫폼으로 95개국 이상에서 이용할 수 있습니다. 금액을 고르고 한 번만 결제하세요. 가입도 구독도 필요 없고, 영수증용 이메일만 입력하면 됩니다.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"금액을 고르고 이메일을 입력합니다.",
       lv_2:"통화를 고릅니다.",
       lv_3:"결제 방법을 고르고 Pay를 누릅니다.",
-      lava_btn:"lava.top에서 후원하기",
+      lava_btn:"후원하기",
       about_p3:"프리미엄 버전을 만들거나, 사용자를 돈을 내는 사람과 내지 않는 사람으로 나누고 싶지 않습니다. 최대한 많은 사람이 최신 AI를 쓸 수 있기를 바라기에, 제가 만드는 모든 것은 크로스플랫폼이고 오래된 그래픽카드, CPU만 있는 컴퓨터, Linux, macOS 등 가능한 한 많은 하드웨어에서 돌아갑니다. 시간이 걸리지만 그만한 가치가 있습니다.",
       help_7:"제 앱으로 만든 작품을 SNS에 올리고 앱 이름을 함께 적어 주세요",
       cost_power_h:"인터넷·전기 요금",
       cost_or:"테스트용 클라우드 모델입니다. 다른 모델로 결과를 확인하고, 보안 관련 문제와 Claude가 맡기를 거부하는 작업을 처리하며, 모델을 비교해 가장 좋은 것을 고릅니다.",
       cost_ai_h:"기타 AI 구독과 테스트",
-      boosty_h:"카드로 매월 구독",
+      boosty_h:"카드로 월간 후원 — 러시아, 벨라루스, CIS",
       apps_label:"대표 앱",
       apps_all:"GitHub의 모든 프로젝트",
       app_yue2:"보컬까지 들어간 완성곡, 편집 가능한 악보",
@@ -890,20 +990,16 @@
       send_2:"네트워크는 TRON (TRC20)을 선택하세요. ERC20도 BEP20도 아닌 TRON만 됩니다.",
       send_3:"제 주소를 붙여 넣고 금액을 입력한 뒤 확인하세요. 네트워크 수수료는 보내기 전에 표시됩니다.",
       send_4:"비트코인이나 이더리움도 같은 방법으로 아래 주소로 보내세요. 네트워크는 Bitcoin 또는 Ethereum (ERC20)입니다.",
-      dalink_h:"은행 카드",
-      dalink_p:"가장 간단한 방법입니다. 일반 결제 페이지라 설치하거나 복사할 것이 없습니다.",
-      dalink_btn:"카드로 후원",
-      dalink_meth:"모든 국가의 Visa / Mastercard, USD·EUR 등 여러 통화",
+      dalink_h:"카드로 일회성 후원 — 러시아, 벨라루스, CIS",
+      dalink_p:"DaLink(DonationAlerts)는 스트리머들이 쓰는 후원 서비스입니다. 간단한 카드 결제 페이지에서 금액을 입력하고 결제하세요.",
+      dalink_btn:"후원하기",
+      dalink_meth:"Visa / Mastercard 어느 나라에서나 (USD, EUR) · 러시아 카드 (Mir) · SBP · SberPay",
       dl_1:"금액을 입력하고 통화를 고르세요. 이름과 메시지는 선택 사항이며, 이름을 비워 두면 익명으로 후원됩니다. 'DONATE'를 누르세요.",
       dl_2:"은행 카드를 선택하고 영수증을 받을 이메일을 입력한 뒤 주황색 버튼을 누르세요.",
       dl_3:"결제 페이지에서 카드 정보를 입력하고 확인하세요. 끝입니다. 감사합니다!",
-      bs_1:"'Donate'를 누르고 원하는 금액(최소 금액은 아주 적습니다)과, 원하면 메시지를 입력하세요.",
-      bs_2:"Boosty 로그인이 필요합니다. Google, YouTube, Twitch, VK, Mail.ru 또는 전화번호로 로그인할 수 있고, 몇 초면 됩니다.",
-      bs_3:"'Send'를 누르고 결제 방법을 고르세요.",
-      bs_4:"매월 구독하려면 페이지에서 등급(월 약 4달러부터)을 고르고 'Subscribe'를 누르세요. 로그인과 결제는 같습니다.",
-      boosty_p:"Boosty에서 구독할 수 있습니다. 구독을 원하지 않으시면 그곳에서 일회성 후원도 보낼 수 있습니다.",
-      boosty_meth:"모든 국가의 Visa / Mastercard, USD 또는 EUR",
-      boosty_btn:"Boosty에서 구독하기",
+      boosty_p:"Boosty는 Patreon 같은 창작자 후원 플랫폼입니다. 한 번 구독하면 매달 결제되며 언제든 해지할 수 있습니다. 일회성 후원도 가능합니다.",
+      boosty_meth:"Visa / Mastercard 어느 나라에서나 (USD, EUR) · 러시아 카드 (Mir) · SBP · SberPay",
+      boosty_btn:"구독하기",
       crypto_h:"이미 암호화폐가 있다면",
       crypto_p:"중개 수수료 없이 지갑으로 바로. 코드를 스캔하거나 주소를 복사하세요:",
       copy:"복사", copied:"복사됨",
@@ -917,19 +1013,35 @@
       foot_p:"스타 하나, 공유 한 번, 1달러 하나하나가 이 일을 계속 이어 가게 합니다."
     },
     pt:{
-      lava_h:"Cartão, PayPal ou método local — de qualquer país",
-      lava_p:"Uma doação única pelo lava.top. Escolha a moeda e a página mostra as formas de pagamento disponíveis.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal · PIX",
+      bs_1:"Primeiro o Boosty pede login: VK, OK, Mail.ru, YouTube, Google, Twitch ou número de telefone.",
+      bs_2:"Doação única: toque em Doar (Донат) na página e digite qualquer valor (a partir de 10 ₽).",
+      bs_3:"Da Rússia: SBP, ou cartão russo — Mir, Visa, Mastercard ou SberPay.",
+      bs_4:"De qualquer outro país: «Cartão de banco fora da Rússia», depois USD ou EUR. O preço é em rublos; seu banco cobra na sua moeda.",
+      bs_5:"Assinatura mensal: toque em Assinar em um nível e escolha 1, 3, 6 ou 12 meses. O pagamento é igual ao de cima; cancele quando quiser.",
+      lava_q:"Doar em:",
+      lava_usd:"dólares",
+      lava_eur:"euros",
+      lava_rub:"rublos",
+      ls_1:"Escolha um nível acima e depois a frequência da cobrança.",
+      ls_2:"Escolha Card ou PayPal e toque em Pay.",
+      lavasub_h:"Apoio mensal — de qualquer país, inclusive da China continental",
+      lavasub_p:"O mesmo lava.top. Uma doação recorrente cobrada automaticamente todo mês; cancele quando quiser. Não dá recompensas: paga as ferramentas e o tempo que mantêm tudo isso, para que as atualizações saiam mais rápido.",
+      lavasub_btn:"Assinar",
+      lava_subq:"Níveis:",
+      lava_h:"Doação única — de qualquer país, inclusive da China continental",
+      lava_p:"O lava.top é uma plataforma internacional de pagamentos para criadores, disponível em mais de 95 países. Escolha um valor e pague uma vez: sem cadastro nem assinatura, só o e-mail para o recibo.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"Escolha o valor e informe seu e-mail.",
       lv_2:"Escolha a moeda.",
       lv_3:"Escolha a forma de pagamento e toque em Pay.",
-      lava_btn:"Doar no lava.top",
+      lava_btn:"Doar",
       about_p3:"Não quero versões premium nem dividir os usuários entre quem paga e quem não paga. Quero que o maior número possível de pessoas tenha acesso à IA mais recente, então tudo o que faço é multiplataforma e roda no máximo de hardware que eu consigo: placas de vídeo antigas, computadores só com CPU, Linux, macOS. Isso leva tempo, mas vale a pena.",
       help_7:"Publique nas redes sociais o que você fez com meus aplicativos e mencione o nome do aplicativo",
       cost_power_h:"Internet e energia elétrica",
       cost_or:"Modelos na nuvem para testes: verifico o funcionamento em outros modelos, resolvo questões de segurança e as tarefas que o Claude se recusa a fazer, e comparo modelos para escolher os melhores.",
       cost_ai_h:"Outras assinaturas de IA e testes",
-      boosty_h:"Assinatura mensal com cartão",
+      boosty_h:"Apoio mensal com cartão — Rússia, Belarus, CEI",
       apps_label:"Aplicativos em destaque",
       apps_all:"Todos os projetos no GitHub",
       app_yue2:"Músicas completas com vocal e partitura editável",
@@ -985,20 +1097,16 @@
       send_2:"Escolha a rede TRON (TRC20). Nem ERC20, nem BEP20: só TRON.",
       send_3:"Cole meu endereço, digite o valor e confirme. A taxa da rede aparece antes do envio.",
       send_4:"Para Bitcoin ou Ether, use os endereços abaixo do mesmo jeito, na rede Bitcoin ou Ethereum (ERC20).",
-      dalink_h:"Cartão bancário",
-      dalink_p:"A opção mais simples: uma página de pagamento comum, sem instalar nem copiar nada.",
-      dalink_btn:"Doar com cartão",
-      dalink_meth:"Visa / Mastercard de qualquer país, em USD, EUR ou outra moeda",
+      dalink_h:"Doação única com cartão — Rússia, Belarus, CEI",
+      dalink_p:"O DaLink (da DonationAlerts) é um serviço de doações usado por streamers. Uma página simples de pagamento com cartão: digite o valor e pague.",
+      dalink_btn:"Doar",
+      dalink_meth:"Visa / Mastercard de qualquer país (USD, EUR) · cartões russos (Mir) · SBP · SberPay",
       dl_1:"Digite o valor e escolha a moeda. Nome e mensagem são opcionais; sem nome, a doação fica anônima. Toque em “DONATE”.",
       dl_2:"Escolha o cartão bancário, digite seu e-mail para receber o comprovante e toque no botão laranja.",
       dl_3:"Digite os dados do cartão na página de pagamento e confirme. Pronto, obrigado!",
-      bs_1:"Toque em “Donate”, digite qualquer valor (o mínimo é bem pequeno) e, se quiser, uma mensagem.",
-      bs_2:"O Boosty pede para você entrar: com Google, YouTube, Twitch, VK, Mail.ru ou número de telefone. Leva poucos segundos.",
-      bs_3:"Toque em “Send” e escolha como pagar.",
-      bs_4:"Para uma assinatura mensal, escolha um nível na página (a partir de cerca de US$ 4 por mês) e toque em “Subscribe”: o login e o pagamento são iguais.",
-      boosty_p:"Pelo Boosty. Se preferir não assinar, dá para fazer uma doação única por lá também.",
-      boosty_meth:"Visa / Mastercard de qualquer país, em USD ou EUR",
-      boosty_btn:"Assinar no Boosty",
+      boosty_p:"O Boosty é uma plataforma de apoio a criadores, como o Patreon. Você assina uma vez e o pagamento é cobrado todo mês; cancele quando quiser. Também dá para fazer uma doação única lá.",
+      boosty_meth:"Visa / Mastercard de qualquer país (USD, EUR) · cartões russos (Mir) · SBP · SberPay",
+      boosty_btn:"Assinar",
       crypto_h:"Cripto, se você já tiver",
       crypto_p:"Direto para a carteira, sem taxa de intermediário. Escaneie um código ou copie um endereço:",
       copy:"Copiar", copied:"Copiado",
@@ -1012,19 +1120,35 @@
       foot_p:"Cada estrela, cada compartilhamento e cada dólar mantêm tudo isso vivo."
     },
     es:{
-      lava_h:"Tarjeta, PayPal o un método local — desde cualquier país",
-      lava_p:"Una donación puntual en lava.top. Elige la moneda y la página te mostrará las formas de pago disponibles.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
+      bs_1:"Primero Boosty pide iniciar sesión: VK, OK, Mail.ru, YouTube, Google, Twitch o un número de teléfono.",
+      bs_2:"Donación única: pulsa Donar (Донат) en la página y escribe cualquier importe (desde 10 ₽).",
+      bs_3:"Desde Rusia: SBP, o una tarjeta rusa — Mir, Visa, Mastercard o SberPay.",
+      bs_4:"Desde cualquier otro país: «Tarjeta de banco fuera de Rusia», luego USD o EUR. El precio está en rublos; tu banco lo cobra en tu moneda.",
+      bs_5:"Suscripción mensual: pulsa Suscribirse en un nivel y elige 1, 3, 6 o 12 meses. El pago es igual que arriba; cancela cuando quieras.",
+      lava_q:"Donar en:",
+      lava_usd:"dólares",
+      lava_eur:"euros",
+      lava_rub:"rublos",
+      ls_1:"Elige un nivel arriba y luego cada cuánto se cobra.",
+      ls_2:"Elige Card o PayPal y pulsa Pay.",
+      lavasub_h:"Apoyo mensual — desde cualquier país, incluida China continental",
+      lavasub_p:"El mismo lava.top. Una donación recurrente que se cobra automáticamente cada mes; cancélala cuando quieras. No da recompensas: paga las herramientas y el tiempo que sostienen todo esto, para que las actualizaciones salgan antes.",
+      lavasub_btn:"Suscribirse",
+      lava_subq:"Niveles:",
+      lava_h:"Donación única — desde cualquier país, incluida China continental",
+      lava_p:"lava.top es una plataforma internacional para pagar a creadores, disponible en más de 95 países. Elige un importe y paga una vez: sin registro ni suscripción, solo el email para el recibo.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"Elige un importe e introduce tu correo electrónico.",
       lv_2:"Elige la moneda.",
       lv_3:"Elige cómo pagar y pulsa Pay.",
-      lava_btn:"Donar en lava.top",
+      lava_btn:"Donar",
       about_p3:"No quiero versiones premium ni dividir a los usuarios entre los que pagan y los que no. Quiero que la IA más reciente llegue a tanta gente como sea posible, así que todo lo que hago es multiplataforma y funciona en todo el hardware que puedo: tarjetas gráficas antiguas, equipos solo con CPU, Linux, macOS. Lleva tiempo, pero vale la pena.",
       help_7:"Publica en redes sociales lo que hiciste con mis aplicaciones y menciona el nombre de la aplicación",
       cost_power_h:"Internet y electricidad",
       cost_or:"Modelos en la nube para pruebas: compruebo cómo funcionan las cosas en otros modelos, resuelvo cuestiones de seguridad y las tareas que Claude se niega a hacer, y comparo modelos para elegir los mejores.",
       cost_ai_h:"Otras suscripciones de IA y pruebas",
-      boosty_h:"Suscripción mensual con tarjeta",
+      boosty_h:"Apoyo mensual con tarjeta — Rusia, Bielorrusia, CEI",
       apps_label:"Aplicaciones destacadas",
       apps_all:"Todos los proyectos en GitHub",
       app_yue2:"Canciones completas con voz y partitura editable",
@@ -1080,20 +1204,16 @@
       send_2:"Elige la red TRON (TRC20). Ni ERC20 ni BEP20, solo TRON.",
       send_3:"Pega mi dirección, escribe la cantidad y confirma. La comisión de red se muestra antes de enviar.",
       send_4:"Para Bitcoin o Ether, usa las direcciones de abajo de la misma forma, en la red Bitcoin o Ethereum (ERC20).",
-      dalink_h:"Tarjeta bancaria",
-      dalink_p:"La opción más sencilla: una página de pago normal, sin instalar ni copiar nada.",
-      dalink_btn:"Donar con tarjeta",
-      dalink_meth:"Visa / Mastercard de cualquier país, en USD, EUR u otra moneda",
+      dalink_h:"Donación única con tarjeta — Rusia, Bielorrusia, CEI",
+      dalink_p:"DaLink (de DonationAlerts) es un servicio de donaciones que usan los streamers. Una página sencilla de pago con tarjeta: introduce el importe y paga.",
+      dalink_btn:"Donar",
+      dalink_meth:"Visa / Mastercard desde cualquier país (USD, EUR) · tarjetas rusas (Mir) · SBP · SberPay",
       dl_1:"Escribe la cantidad y elige tu moneda. El nombre y el mensaje son opcionales; sin nombre, la donación es anónima. Pulsa «DONATE».",
       dl_2:"Elige la tarjeta bancaria, escribe tu correo para el recibo y pulsa el botón naranja.",
       dl_3:"Escribe los datos de tu tarjeta en la página de pago y confirma. ¡Listo, gracias!",
-      bs_1:"Pulsa «Donate», escribe cualquier cantidad (el mínimo es muy pequeño) y, si quieres, un mensaje.",
-      bs_2:"Boosty te pide iniciar sesión: con Google, YouTube, Twitch, VK, Mail.ru o un número de teléfono. Solo toma unos segundos.",
-      bs_3:"Pulsa «Send» y elige cómo pagar.",
-      bs_4:"Para una suscripción mensual, elige un nivel en la página (desde unos 4 USD al mes) y pulsa «Subscribe»: el inicio de sesión y el pago son iguales.",
-      boosty_p:"En Boosty. Si prefieres no suscribirte, ahí también puedes hacer una donación única.",
-      boosty_meth:"Visa / Mastercard de cualquier país, en USD o EUR",
-      boosty_btn:"Suscribirse en Boosty",
+      boosty_p:"Boosty es una plataforma para apoyar a creadores, como Patreon. Te suscribes una vez y el pago se cobra cada mes; cancela cuando quieras. Allí también puedes hacer una donación única.",
+      boosty_meth:"Visa / Mastercard desde cualquier país (USD, EUR) · tarjetas rusas (Mir) · SBP · SberPay",
+      boosty_btn:"Suscribirse",
       crypto_h:"Cripto, si ya tienes",
       crypto_p:"Directo a la cartera, sin comisión de intermediario. Escanea un código o copia una dirección:",
       copy:"Copiar", copied:"Copiado",
@@ -1107,19 +1227,35 @@
       foot_p:"Cada estrella, cada recomendación y cada dólar mantienen todo esto en marcha."
     },
     fr:{
-      lava_h:"Carte, PayPal ou moyen de paiement local — depuis n’importe quel pays",
-      lava_p:"Un don ponctuel sur lava.top. Choisissez votre devise : la page affiche les moyens de paiement disponibles.",
-      lava_meth:"Visa · Mastercard · UnionPay · JCB · American Express · PayPal",
+      bs_1:"Boosty demande d'abord de se connecter : VK, OK, Mail.ru, YouTube, Google, Twitch ou un numéro de téléphone.",
+      bs_2:"Don ponctuel : appuyez sur Faire un don (Донат) sur la page et saisissez un montant (à partir de 10 ₽).",
+      bs_3:"Depuis la Russie : SBP, ou une carte russe — Mir, Visa, Mastercard ou SberPay.",
+      bs_4:"Depuis tout autre pays : « Carte bancaire hors de Russie », puis USD ou EUR. Le prix est en roubles ; votre banque débite dans votre devise.",
+      bs_5:"Abonnement mensuel : appuyez sur S'abonner sur un niveau et choisissez 1, 3, 6 ou 12 mois. Le paiement est le même ; résiliable à tout moment.",
+      lava_q:"Faire un don en :",
+      lava_usd:"dollars",
+      lava_eur:"euros",
+      lava_rub:"roubles",
+      ls_1:"Choisissez un niveau ci-dessus, puis la fréquence du prélèvement.",
+      ls_2:"Choisissez Card ou PayPal et appuyez sur Pay.",
+      lavasub_h:"Soutien mensuel — depuis n'importe quel pays, y compris la Chine continentale",
+      lavasub_p:"Le même lava.top. Un don récurrent prélevé automatiquement chaque mois ; résiliable à tout moment. Aucune contrepartie : il paie les outils et le temps sur lesquels tout cela repose, pour que les mises à jour arrivent plus vite.",
+      lavasub_btn:"S'abonner",
+      lava_subq:"Niveaux :",
+      lava_h:"Don ponctuel — depuis n'importe quel pays, y compris la Chine continentale",
+      lava_p:"lava.top est une plateforme internationale de paiement pour les créateurs, ouverte dans plus de 95 pays. Choisissez un montant et payez une fois : sans compte ni abonnement, seulement votre e-mail pour le reçu.",
+      lava_meth:"Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP",
+      lavasub_meth:"Visa · Mastercard · PayPal · JCB · Diners Club · Discover",
       lv_1:"Choisissez un montant et saisissez votre e-mail.",
       lv_2:"Choisissez la devise.",
       lv_3:"Choisissez votre moyen de paiement et appuyez sur Pay.",
-      lava_btn:"Faire un don sur lava.top",
+      lava_btn:"Faire un don",
       about_p3:"Je ne veux pas de versions premium, ni de séparation entre utilisateurs payants et non payants. Je veux que le plus de monde possible ait accès à l'IA la plus récente, alors tout ce que je fais est multiplateforme et tourne sur le plus de matériel possible : anciennes cartes graphiques, machines sans GPU, Linux, macOS. Ça prend du temps, mais ça en vaut la peine.",
       help_7:"Publiez sur les réseaux sociaux ce que vous avez créé avec mes applications et mentionnez le nom de l'application",
       cost_power_h:"Internet et électricité",
       cost_or:"Des modèles dans le cloud pour les tests : je vérifie le fonctionnement sur d'autres modèles, je traite les questions de sécurité et les tâches que Claude refuse de prendre en charge, et je compare les modèles pour choisir les meilleurs.",
       cost_ai_h:"Autres abonnements IA et tests",
-      boosty_h:"Abonnement mensuel par carte",
+      boosty_h:"Soutien mensuel par carte — Russie, Biélorussie, CEI",
       apps_label:"Applications phares",
       apps_all:"Tous les projets sur GitHub",
       app_yue2:"Des chansons complètes avec voix et partition modifiable",
@@ -1175,20 +1311,16 @@
       send_2:"Choisissez le réseau TRON (TRC20). Ni ERC20 ni BEP20, uniquement TRON.",
       send_3:"Collez mon adresse, saisissez le montant et confirmez. Les frais de réseau s'affichent avant l'envoi.",
       send_4:"Pour le Bitcoin ou l'Ether, utilisez les adresses ci-dessous de la même façon, sur le réseau Bitcoin ou Ethereum (ERC20).",
-      dalink_h:"Carte bancaire",
-      dalink_p:"L'option la plus simple : une page de paiement classique, rien à installer ni à copier.",
-      dalink_btn:"Faire un don par carte",
-      dalink_meth:"Visa / Mastercard de n'importe quel pays, en USD, EUR ou une autre devise",
+      dalink_h:"Don ponctuel par carte — Russie, Biélorussie, CEI",
+      dalink_p:"DaLink (de DonationAlerts) est un service de dons utilisé par les streamers. Une simple page de paiement par carte : saisissez le montant et payez.",
+      dalink_btn:"Faire un don",
+      dalink_meth:"Visa / Mastercard depuis n'importe quel pays (USD, EUR) · cartes russes (Mir) · SBP · SberPay",
       dl_1:"Saisissez le montant et choisissez votre devise. Le nom et le message sont facultatifs ; sans nom, le don est anonyme. Appuyez sur « DONATE ».",
       dl_2:"Choisissez la carte bancaire, saisissez votre e-mail pour recevoir le reçu et appuyez sur le bouton orange.",
       dl_3:"Saisissez les données de votre carte sur la page de paiement et confirmez. C'est fait, merci !",
-      bs_1:"Appuyez sur « Donate », saisissez le montant de votre choix (le minimum est minime) et, si vous voulez, un message.",
-      bs_2:"Boosty vous demande de vous connecter : avec Google, YouTube, Twitch, VK, Mail.ru ou un numéro de téléphone. Ça prend quelques secondes.",
-      bs_3:"Appuyez sur « Send » et choisissez comment payer.",
-      bs_4:"Pour un abonnement mensuel, choisissez un niveau sur la page (à partir d'environ 4 $ par mois) et appuyez sur « Subscribe » : la connexion et le paiement sont les mêmes.",
-      boosty_p:"Sur Boosty. Si vous préférez ne pas vous abonner, vous pouvez aussi y faire un don ponctuel.",
-      boosty_meth:"Visa / Mastercard de n'importe quel pays, en USD ou EUR",
-      boosty_btn:"S'abonner sur Boosty",
+      boosty_p:"Boosty est une plateforme de soutien aux créateurs, comme Patreon. Vous vous abonnez une fois et le paiement est prélevé chaque mois ; résiliable à tout moment. Un don ponctuel y est aussi possible.",
+      boosty_meth:"Visa / Mastercard depuis n'importe quel pays (USD, EUR) · cartes russes (Mir) · SBP · SberPay",
+      boosty_btn:"S'abonner",
       crypto_h:"Crypto, si vous en avez déjà",
       crypto_p:"Directement vers le portefeuille, sans frais d'intermédiaire. Scannez un code ou copiez une adresse :",
       copy:"Copier", copied:"Copié",
@@ -1217,6 +1349,10 @@
     document.querySelectorAll('[data-i18n]').forEach(function(el){
       var k=el.getAttribute('data-i18n');
       if(d[k]!=null) el.innerHTML=d[k];
+    });
+    document.querySelectorAll('img[data-src-ru]').forEach(function(im){
+      var src=im.getAttribute(lang==='ru'?'data-src-ru':'data-src-en');
+      im.src=src; if(im.parentNode.tagName==='A') im.parentNode.href=src;
     });
     window.__copy=d.copy||'Copy'; window.__copied=d.copied||'Copied';
     document.querySelectorAll('.copy').forEach(function(b){
@@ -1367,5 +1503,6 @@
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeQr(); });
 })();
 </script>
+</main>
 </body>
 </html>
