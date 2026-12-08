@@ -96,6 +96,13 @@ impl ModelEntry {
         ModelEntry::new(id, "nemotron_asr", gguf, "asr", Mode::Offline)
     }
 
+    /// GigaAM v4 or Multilingual v2 recognition of a whole file through the e2e head (punctuation and capitals); the
+    /// Multilingual model takes the language per request (`language`: a code or `auto`). `gguf` is a transcribe.cpp
+    /// GGUF.
+    pub fn gigaam_asr(id: &str, gguf: &Path) -> ModelEntry {
+        ModelEntry::new(id, "gigaam_asr", gguf, "asr", Mode::Offline)
+    }
+
     /// Nemotron 3 Diarization of a whole file, up to eight speakers in the order they first speak. `model` is the
     /// model's package or the studios' `nemotron3_diar_v3.onnx`.
     pub fn nemotron_3_diar(id: &str, model: &Path) -> ModelEntry {
