@@ -204,18 +204,48 @@ pub const MODELS: &[Model] = &[
         },
         languages: &["en", "es", "fr", "it", "pt", "nl", "de", "tr", "ru", "ar", "hi", "ja", "ko", "vi", "uk", "pl", "sv", "cs", "nb", "da", "bg", "fi", "hr", "sk", "zh", "hu", "ro", "et"],
     },
+    Model {
+        id: "gigaam-v4",
+        name: "GigaAM v4",
+        dir: "asr-gguf-gigaam-v4",
+        component: "asr-gguf-gigaam-v4",
+        file: "gigaam-v4-e2e-rnnt-Q6_K.gguf",
+        download: Download {
+            url: "https://huggingface.co/handy-computer/gigaam-v4-e2e-rnnt-gguf/resolve/442d9ac7b0e71f6db48ad8021600a51bf48509c8/gigaam-v4-e2e-rnnt-Q6_K.gguf",
+            size: 198_385_536,
+            sha256: "2a026b8f602b657009440404c58babff079ca459d947f2af9b481e6e0cb2a38b",
+        },
+        languages: &["ru", "en"],
+    },
+    Model {
+        id: "gigaam-multilingual",
+        name: "GigaAM Multilingual v2",
+        dir: "asr-gguf-gigaam-multilingual",
+        component: "asr-gguf-gigaam-multilingual",
+        file: "gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf",
+        download: Download {
+            url: "https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/900498822f139362454a97a487a9e9778ca57b01/gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf",
+            size: 465_101_952,
+            sha256: "787de12c943d14c947376447260da75272e92a1ff3eb981203b3985fb82379b6",
+        },
+        languages: &["ru", "en", "de", "fr", "es", "it", "pt", "nl", "pl", "ro", "be", "kk", "ky", "uz", "tg", "tk", "az", "ka", "hy", "ba", "tt"],
+    },
 ];
 
 pub fn model(id: &str) -> Option<&'static Model> {
     MODELS.iter().find(|m| m.id == id)
 }
 
-/// Модель, что называют настройки программы: `asr_engine` nemotron, иначе Parakeet в своём варианте (`asr`: `ultra` и
-/// `ultra-int8` — Ultra, остальное — v3; слот хранит имена прежних ONNX-сборок, выбор, сделанный тогда, остаётся).
-/// None — Whisper или облако.
+/// Модель, что называют настройки программы: `asr_engine` nemotron; gigaam в своём варианте (`asr`: `multilingual` —
+/// Multilingual v2, остальное — v4); иначе Parakeet в своём варианте (`asr`: `ultra` и `ultra-int8` — Ultra, остальное —
+/// v3; слот хранит имена прежних ONNX-сборок, выбор, сделанный тогда, остаётся). None — Whisper или облако.
 pub fn chosen(engine: &str, variant: Option<&str>) -> Option<&'static Model> {
     match engine {
         "nemotron" => model("nemotron"),
+        "gigaam" => match variant {
+            Some("multilingual") => model("gigaam-multilingual"),
+            _ => model("gigaam-v4"),
+        },
         "" | "parakeet" => match variant {
             Some("ultra") | Some("ultra-int8") => model("parakeet-ultra"),
             _ => model("parakeet-v3"),
@@ -478,6 +508,7 @@ struct Api {
     langid_get_result: unsafe extern "C" fn(*const RawLangId, *mut LangIdResult) -> c_int,
     langid_candidate_init: unsafe extern "C" fn(*mut LangIdCandidate),
     langid_get_candidate: unsafe extern "C" fn(*const RawLangId, c_int, *mut LangIdCandidate) -> c_int,
+    langid_label_index: unsafe extern "C" fn(*const RawModel, *const c_char) -> i32,
 }
 
 /// Куда читается структура возможностей движка: с запасом на её рост, первые поля читает `Capabilities`.
@@ -577,6 +608,7 @@ fn library(dir: &Path) -> Result<Api, String> {
             langid_get_result: sym!("transcribe_langid_get_result"),
             langid_candidate_init: sym!("transcribe_langid_candidate_init"),
             langid_get_candidate: sym!("transcribe_langid_get_candidate"),
+            langid_label_index: sym!("transcribe_langid_label_index"),
         }
     };
     // структуры разложены здесь вручную: библиотеку другой раскладки отвергаем до первого вызова, что их заполняет
@@ -1077,7 +1109,15 @@ pub fn detect_language(engine_dir: &Path, model: &Path, pcm: &[f32], allowed: &[
         *slot = Some((key, LangId { api, model: raw, session }));
     }
     let id = &slot.as_ref().expect("loaded above").1;
-    let codes: Vec<CString> = allowed.iter().map(|c| CString::new(*c).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+    let mut codes: Vec<CString> = allowed.iter().map(|c| CString::new(*c).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+    // an ASR model may know a language VoxLingua107 has no label for (Kyrgyz of GigaAM Multilingual): the run refuses
+    // the whole list for one such code, so only the labels this model has are offered
+    if !codes.is_empty() {
+        codes.retain(|c| unsafe { (api.langid_label_index)(id.model, c.as_ptr()) } >= 0);
+        if codes.is_empty() {
+            return Err(format!("transcribe.cpp langid: none of {allowed:?} is a language it tells"));
+        }
+    }
     let ptrs: Vec<*const c_char> = codes.iter().map(|c| c.as_ptr()).collect();
     let mut lp = std::mem::MaybeUninit::<LangIdParams>::zeroed();
     let params = unsafe {
@@ -1281,6 +1321,9 @@ mod tests {
         assert_eq!(chosen("parakeet", Some("ultra")).unwrap().id, "parakeet-ultra");
         assert_eq!(chosen("parakeet", Some("ultra-int8")).unwrap().id, "parakeet-ultra");
         assert_eq!(chosen("nemotron", None).unwrap().id, "nemotron");
+        assert_eq!(chosen("gigaam", None).unwrap().id, "gigaam-v4");
+        assert_eq!(chosen("gigaam", Some("v4")).unwrap().id, "gigaam-v4");
+        assert_eq!(chosen("gigaam", Some("multilingual")).unwrap().id, "gigaam-multilingual");
         assert!(chosen("whisper", None).is_none());
     }
 
