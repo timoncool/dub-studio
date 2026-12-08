@@ -1,5 +1,5 @@
-//! The published `audiocpp_server` of the studios (fork timoncool/audio.cpp, branch studio, 2fd98400 on Windows and Linux,
-//! 6d6cb6a5 on the Mac; model specs inside, one ggml-cpu module per instruction level chosen by cpuid, so any x86-64 runs it) and what it needs to start: one build per CUDA major, chosen by the card, a Vulkan build for
+//! The published `audiocpp_server` of the studios (fork timoncool/audio.cpp, branch studio, 941a25ac on Windows,
+//! 2fd98400 on Linux, 6d6cb6a5 on the Mac; model specs inside, one ggml-cpu module per instruction level chosen by cpuid, so any x86-64 runs it) and what it needs to start: one build per CUDA major, chosen by the card, a Vulkan build for
 //! other cards and a processor build, and the CUDA libraries a CUDA build imports. A studio downloads the assets into its own folders and checks the libraries before
 //! it starts the server (`missing_libraries`); without them Windows refuses the program (0xC0000135).
 
@@ -124,31 +124,31 @@ impl Build {
     }
 }
 
-/// The Windows archives of the builds (release server-2fd98400): the program, its ggml modules (one ggml-cpu-* per
+/// The Windows archives of the builds (release server-941a25ac): the program, its ggml modules (one ggml-cpu-* per
 /// instruction level, loaded by cpuid) and the VC++ libraries.
 pub const SERVER_WIN_CUDA13: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-win-cuda13-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cuda13-x64.zip",
     file: "audiocpp-server-win-cuda13-x64.zip",
-    size: 136_367_425,
-    sha256: "3a906172587b25739624c8edf0d464c7b2122d9597b8fe86c853b1d1f655d314",
+    size: 141_735_070,
+    sha256: "0ab228425d8998c137d2028b425a6add698514919d58f5aeb4898ada471b091b",
 };
 pub const SERVER_WIN_CUDA12: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-win-cuda12-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cuda12-x64.zip",
     file: "audiocpp-server-win-cuda12-x64.zip",
-    size: 184_161_283,
-    sha256: "ef79bac1bebbaaf44f9f04a98be5663d9bc95ca1e8029fa5e0447626e1521a30",
+    size: 189_261_532,
+    sha256: "c8c4e5ccd8d27f9cf43202d226fc24ebbe466b1f51798620ff75789895fad5d1",
 };
 pub const SERVER_WIN_VULKAN: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-win-vulkan-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-vulkan-x64.zip",
     file: "audiocpp-server-win-vulkan-x64.zip",
-    size: 36_272_978,
-    sha256: "3e21e1f4ef997da37d54e11b161dda1d0cb229135181de2547c08e2edbfbdfb3",
+    size: 40_600_302,
+    sha256: "869243cfd58749b6faef5b1889e06bb25fa0f3f4e202fa788a7d0e047580c730",
 };
 pub const SERVER_WIN_CPU: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-win-cpu-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cpu-x64.zip",
     file: "audiocpp-server-win-cpu-x64.zip",
-    size: 19_024_105,
-    sha256: "b12726ab409e4cfcae1cac242b1f3121c094f6660d42ea141870de3095d25627",
+    size: 23_314_285,
+    sha256: "09fd4c71fbaf1d33a55cf2f512c4b852694976084d69f20fbd1c44ee35ab5a3f",
 };
 
 /// The Linux x86-64 archives of the builds (release server-2fd98400; Ubuntu 22.04, glibc 2.35): the program (mode 0755)
