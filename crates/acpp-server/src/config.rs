@@ -96,11 +96,14 @@ impl ModelEntry {
         ModelEntry::new(id, "nemotron_asr", gguf, "asr", Mode::Offline)
     }
 
-    /// GigaAM v4 or Multilingual v2 recognition of a whole file through the e2e head (punctuation and capitals); the
-    /// Multilingual model takes the language per request (`language`: a code or `auto`). `gguf` is a transcribe.cpp
-    /// GGUF.
+    /// GigaAM v4 or Multilingual v2 recognition of a whole file through the e2e head (punctuation and capitals), with
+    /// word times (the model gives words only when asked); the Multilingual model takes the language per request
+    /// (`language`: a code or `auto`). `gguf` is a transcribe.cpp GGUF.
     pub fn gigaam_asr(id: &str, gguf: &Path) -> ModelEntry {
-        ModelEntry::new(id, "gigaam_asr", gguf, "asr", Mode::Offline)
+        ModelEntry {
+            default_request_options: options(json!({ "return_timestamps": true })),
+            ..ModelEntry::new(id, "gigaam_asr", gguf, "asr", Mode::Offline)
+        }
     }
 
     /// Nemotron 3 Diarization of a whole file, up to eight speakers in the order they first speak. `model` is the
@@ -216,6 +219,7 @@ mod tests {
                 ModelEntry::htdemucs("htdemucs", Path::new("m/HTDemucs-6stems-GGUF/htdemucs-6stems-f16.gguf")),
                 ModelEntry::muscriptor("muscriptor", Path::new("m/muscriptor")),
                 ModelEntry::sheetsage2("sheetsage2", Path::new("m/sheetsage/SheetSage2-Q8_0.gguf")),
+                ModelEntry::gigaam_asr("gigaam-v4", Path::new("m/asr-gguf-gigaam-v4/gigaam-v4-e2e-rnnt-Q6_K.gguf")),
             ],
             data_dir: PathBuf::from("d"),
             log: false,
@@ -235,5 +239,7 @@ mod tests {
         assert_eq!((m[4]["family"].as_str(), m[4]["task"].as_str(), m[4]["mode"].as_str()), (Some("htdemucs_6stems"), Some("sep"), Some("offline")));
         assert_eq!((m[5]["family"].as_str(), m[5]["task"].as_str()), (Some("muscriptor"), Some("midi")));
         assert_eq!((m[6]["family"].as_str(), m[6]["task"].as_str()), (Some("sheetsage2"), Some("midi")));
+        assert_eq!((m[7]["family"].as_str(), m[7]["mode"].as_str()), (Some("gigaam_asr"), Some("offline")));
+        assert_eq!(m[7]["default_request_options"]["return_timestamps"], true, "without it the model gives no words");
     }
 }
