@@ -508,6 +508,7 @@ struct Api {
     langid_get_result: unsafe extern "C" fn(*const RawLangId, *mut LangIdResult) -> c_int,
     langid_candidate_init: unsafe extern "C" fn(*mut LangIdCandidate),
     langid_get_candidate: unsafe extern "C" fn(*const RawLangId, c_int, *mut LangIdCandidate) -> c_int,
+    langid_label_index: unsafe extern "C" fn(*const RawModel, *const c_char) -> i32,
 }
 
 /// Куда читается структура возможностей движка: с запасом на её рост, первые поля читает `Capabilities`.
@@ -607,6 +608,7 @@ fn library(dir: &Path) -> Result<Api, String> {
             langid_get_result: sym!("transcribe_langid_get_result"),
             langid_candidate_init: sym!("transcribe_langid_candidate_init"),
             langid_get_candidate: sym!("transcribe_langid_get_candidate"),
+            langid_label_index: sym!("transcribe_langid_label_index"),
         }
     };
     // структуры разложены здесь вручную: библиотеку другой раскладки отвергаем до первого вызова, что их заполняет
@@ -1107,7 +1109,15 @@ pub fn detect_language(engine_dir: &Path, model: &Path, pcm: &[f32], allowed: &[
         *slot = Some((key, LangId { api, model: raw, session }));
     }
     let id = &slot.as_ref().expect("loaded above").1;
-    let codes: Vec<CString> = allowed.iter().map(|c| CString::new(*c).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+    let mut codes: Vec<CString> = allowed.iter().map(|c| CString::new(*c).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+    // an ASR model may know a language VoxLingua107 has no label for (Kyrgyz of GigaAM Multilingual): the run refuses
+    // the whole list for one such code, so only the labels this model has are offered
+    if !codes.is_empty() {
+        codes.retain(|c| unsafe { (api.langid_label_index)(id.model, c.as_ptr()) } >= 0);
+        if codes.is_empty() {
+            return Err(format!("transcribe.cpp langid: none of {allowed:?} is a language it tells"));
+        }
+    }
     let ptrs: Vec<*const c_char> = codes.iter().map(|c| c.as_ptr()).collect();
     let mut lp = std::mem::MaybeUninit::<LangIdParams>::zeroed();
     let params = unsafe {
