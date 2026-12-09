@@ -12,6 +12,7 @@ mod config;
 mod diar;
 pub mod higgs;
 pub mod language;
+mod live;
 mod process;
 mod registry;
 mod speech;
@@ -22,6 +23,7 @@ pub use tasks::{task_artifact, task_artifacts, task_audio, TaskArtifact, TaskAud
 pub use asr::{TranscribeRequest, Transcript, TranscriptSpan, TranscriptWord};
 pub use config::{Backend, Mode, ModelEntry, ServerConfig};
 pub use diar::SpeakerTurn;
+pub use live::{LiveAsr, LiveHeard};
 pub use process::Server;
 pub use registry::{Servers, SERVERS};
 pub use speech::{Flow, Speech, SpeechDone, SpeechRequest, VoiceRef};

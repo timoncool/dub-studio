@@ -106,6 +106,17 @@ impl ModelEntry {
         }
     }
 
+    /// The same GigaAM checkpoint recognising live (`Server::live_asr`): the Zapformer encoder runs chunk by chunk
+    /// with `future_context_ms` (160, 320 or 640) of look-ahead. A streaming Silero `vad` lets the server close
+    /// segments itself; without one the request is one segment, ended by the client.
+    pub fn gigaam_asr_live(id: &str, gguf: &Path, vad: Option<&Path>, future_context_ms: u32) -> ModelEntry {
+        let mut session = options(json!({ "gigaam_asr.future_context_ms": future_context_ms.to_string() }));
+        if let Some(vad) = vad {
+            session.insert("gigaam_asr.vad_model_path".into(), json!(vad.to_string_lossy()));
+        }
+        ModelEntry { session_options: session, ..ModelEntry::new(id, "gigaam_asr", gguf, "asr", Mode::Streaming) }
+    }
+
     /// Nemotron 3 Diarization of a whole file, up to eight speakers in the order they first speak. `model` is the
     /// model's package or the studios' `nemotron3_diar_v3.onnx`.
     pub fn nemotron_3_diar(id: &str, model: &Path) -> ModelEntry {
