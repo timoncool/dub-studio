@@ -6,9 +6,11 @@ use crate::sse::{next_event, Event};
 use crate::{AcppError, Server};
 use serde_json::{json, Value};
 use std::io::Read;
-use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use tokio::sync::mpsc::{unbounded_channel, UnboundedSender};
+use tokio_stream::wrappers::UnboundedReceiverStream;
+use tokio_stream::StreamExt;
 
 /// What the stream has heard so far.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -26,22 +28,25 @@ struct Shared {
     error: Option<String>,
 }
 
-/// The body of the request: PCM pieces sent by `feed`, ended when the sender is dropped.
-struct Pipe {
-    from: Receiver<Vec<u8>>,
+/// The response body read as a byte stream while the request body still goes out: each read drives the runtime
+/// that also sends the microphone's pieces.
+struct Chunks<'a> {
+    rt: &'a tokio::runtime::Runtime,
+    resp: reqwest::Response,
     piece: Vec<u8>,
     at: usize,
 }
 
-impl Read for Pipe {
+impl Read for Chunks<'_> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         while self.at >= self.piece.len() {
-            match self.from.recv() {
-                Ok(p) => {
-                    self.piece = p;
+            match self.rt.block_on(self.resp.chunk()) {
+                Ok(Some(c)) => {
+                    self.piece = c.to_vec();
                     self.at = 0;
                 }
-                Err(_) => return Ok(0),
+                Ok(None) => return Ok(0),
+                Err(e) => return Err(std::io::Error::other(e)),
             }
         }
         let n = buf.len().min(self.piece.len() - self.at);
@@ -54,7 +59,7 @@ impl Read for Pipe {
 /// One live request. `feed` sends samples and returns what is heard so far; `finish` ends the speech and waits
 /// for the whole text.
 pub struct LiveAsr {
-    to: Option<Sender<Vec<u8>>>,
+    to: Option<UnboundedSender<Vec<u8>>>,
     shared: Arc<Mutex<Shared>>,
     worker: Option<JoinHandle<()>>,
 }
@@ -75,23 +80,31 @@ impl Server {
                 q.append_pair("chunking_strategy", &json!({ "type": "server_vad", "silence_duration_ms": ms }).to_string());
             }
         }
-        let (to, from) = channel::<Vec<u8>>();
+        let (to, from) = unbounded_channel::<Vec<u8>>();
         let shared = Arc::new(Mutex::new(Shared::default()));
-        let http = self.http.clone();
         let s = shared.clone();
         let worker = std::thread::spawn(move || {
             let fail = |e: String| s.lock().unwrap_or_else(|p| p.into_inner()).error = Some(e);
-            let body = reqwest::blocking::Body::new(Pipe { from, piece: Vec::new(), at: 0 });
-            let resp = match http.post(url).header("Content-Type", "application/octet-stream").body(body).send() {
+            let rt = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+                Ok(rt) => rt,
+                Err(e) => return fail(format!("audiocpp_server live recognition: {e}")),
+            };
+            let http = match reqwest::Client::builder().no_proxy().build() {
+                Ok(c) => c,
+                Err(e) => return fail(format!("audiocpp_server live recognition: HTTP client: {e}")),
+            };
+            let pieces = UnboundedReceiverStream::new(from).map(Ok::<_, std::io::Error>);
+            let body = reqwest::Body::wrap_stream(pieces);
+            let resp = match rt.block_on(http.post(url).header("Content-Type", "application/octet-stream").body(body).send()) {
                 Ok(r) => r,
                 Err(e) => return fail(format!("audiocpp_server live recognition: {e}")),
             };
             let status = resp.status();
             if !status.is_success() {
-                let text = resp.text().unwrap_or_default();
+                let text = rt.block_on(resp.text()).unwrap_or_default();
                 return fail(crate::speech::server_error(status.as_u16(), &text).to_string());
             }
-            let mut reader = std::io::BufReader::new(resp);
+            let mut reader = std::io::BufReader::new(Chunks { rt: &rt, resp, piece: Vec::new(), at: 0 });
             let mut said = String::new();
             loop {
                 let ev = match next_event(&mut reader) {
