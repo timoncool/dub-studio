@@ -124,58 +124,58 @@ impl Build {
     }
 }
 
-/// The Windows archives of the builds (release server-941a25ac): the program, its ggml modules (one ggml-cpu-* per
+/// The Windows archives of the builds (release server-b257ecbf): the program, its ggml modules (one ggml-cpu-* per
 /// instruction level, loaded by cpuid) and the VC++ libraries.
 pub const SERVER_WIN_CUDA13: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cuda13-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-win-cuda13-x64.zip",
     file: "audiocpp-server-win-cuda13-x64.zip",
-    size: 141_735_070,
-    sha256: "0ab228425d8998c137d2028b425a6add698514919d58f5aeb4898ada471b091b",
+    size: 141_810_158,
+    sha256: "9aa6a886353169669c5c9d832ae9c0bcf414387208a4e8d7f027a6613e17a927",
 };
 pub const SERVER_WIN_CUDA12: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cuda12-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-win-cuda12-x64.zip",
     file: "audiocpp-server-win-cuda12-x64.zip",
-    size: 189_261_532,
-    sha256: "c8c4e5ccd8d27f9cf43202d226fc24ebbe466b1f51798620ff75789895fad5d1",
+    size: 189_343_484,
+    sha256: "17dd9fbdd60b1c1b9ced2109d88b8ad70bcbba6d0598a826fca00ef7f6c2a0e1",
 };
 pub const SERVER_WIN_VULKAN: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-vulkan-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-win-vulkan-x64.zip",
     file: "audiocpp-server-win-vulkan-x64.zip",
-    size: 40_600_302,
-    sha256: "869243cfd58749b6faef5b1889e06bb25fa0f3f4e202fa788a7d0e047580c730",
+    size: 40_680_890,
+    sha256: "74325ed6eaa0c2839c10cb27ac4ed98869eea16ba8bdbd6a0dfbb88cdc9b43fe",
 };
 pub const SERVER_WIN_CPU: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-941a25ac/audiocpp-server-win-cpu-x64.zip",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-win-cpu-x64.zip",
     file: "audiocpp-server-win-cpu-x64.zip",
-    size: 23_314_285,
-    sha256: "09fd4c71fbaf1d33a55cf2f512c4b852694976084d69f20fbd1c44ee35ab5a3f",
+    size: 23_394_709,
+    sha256: "3264e9ec94c41e85ca3733422c98e2a49152e79d8c15b3fb71278215d291b62e",
 };
 
-/// The Linux x86-64 archives of the builds (release server-2fd98400; Ubuntu 22.04, glibc 2.35): the program (mode 0755)
+/// The Linux x86-64 archives of the builds (release server-b257ecbf; Ubuntu 22.04, glibc 2.35): the program (mode 0755)
 /// and libgomp, RUNPATH $ORIGIN, ../../models/higgs-engine (CUDA 13 libraries) and ../../models/cuda12-runtime (CUDA 12.9).
 pub const SERVER_LINUX_CUDA13: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-linux-cuda13-x64.tar.gz",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-linux-cuda13-x64.tar.gz",
     file: "audiocpp-server-linux-cuda13-x64.tar.gz",
-    size: 148_186_680,
-    sha256: "d40bc5b7b96efa0ed4104075583b9975a6195763c8abe8f05e3f1317b77381fd",
+    size: 155_960_253,
+    sha256: "f28bb6537a3f5fbd5565258dd45ccc56a23c6d7618f447ae010777d68ee51e0c",
 };
 pub const SERVER_LINUX_CUDA12: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-linux-cuda12-x64.tar.gz",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-linux-cuda12-x64.tar.gz",
     file: "audiocpp-server-linux-cuda12-x64.tar.gz",
-    size: 195_631_619,
-    sha256: "fd57823c3552760cf804299e1ef51d1ef594008a571dda40c5004a391538b427",
+    size: 203_802_062,
+    sha256: "6a02cead788e4c1ce54b38fa428e9be529d09b978c5dee058370a4fd53bd2822",
 };
 pub const SERVER_LINUX_VULKAN: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-linux-vulkan-x64.tar.gz",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-linux-vulkan-x64.tar.gz",
     file: "audiocpp-server-linux-vulkan-x64.tar.gz",
-    size: 47_154_471,
-    sha256: "57ff369f9d0ee69a9966d19dbd172b1282d6de5357c473f57730211323cf9c4e",
+    size: 54_377_753,
+    sha256: "447640c26e1a246bb88ac91a5c111c8a4acb779f673473802fd8c1104ee6a08b",
 };
 pub const SERVER_LINUX_CPU: Asset = Asset {
-    url: "https://github.com/timoncool/audio.cpp/releases/download/server-2fd98400/audiocpp-server-linux-cpu-x64.tar.gz",
+    url: "https://github.com/timoncool/audio.cpp/releases/download/server-b257ecbf/audiocpp-server-linux-cpu-x64.tar.gz",
     file: "audiocpp-server-linux-cpu-x64.tar.gz",
-    size: 29_655_093,
-    sha256: "e11ef639857377588c5b2e58c2318155df04374a77a4b3a34fe4f5217316537a",
+    size: 36_823_392,
+    sha256: "d5fdb22e1b069e8712705391af53d0364cf35d89aceb4f47a892d2b54595a43b",
 };
 
 /// The macOS arm64 archive of the Metal build (release server-6d6cb6a5): the program with its libraries.
