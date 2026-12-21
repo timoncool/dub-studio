@@ -291,7 +291,7 @@ Faço software de código aberto e pesquisa em IA —— a maior parte é de ace
 
 <!-- donate:start -->
 <p>
-<a href="https://app.lava.top/timoncool"><img src=".github/donate/pt-lava-button-cffa4f84.svg" alt="De qualquer país, inclusive da China. Doação única · Apoio mensal. Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP" width="450"></a>&nbsp;&nbsp;<a href="https://boosty.to/neuro_art"><img src=".github/donate/pt-boosty-button-e75673bb.svg" alt="Da Rússia, Belarus ou CEI. Assinatura mensal. Visa / Mastercard de qualquer país (USD, EUR) · cartões russos (Mir) · SBP · SberPay" width="370"></a>
+<a href="https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD"><img src=".github/donate/pt-lava-button-cffa4f84.svg" alt="De qualquer país, inclusive da China. Doação única · Apoio mensal. Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · Mir · SBP" width="450"></a>&nbsp;&nbsp;<a href="https://boosty.to/neuro_art"><img src=".github/donate/pt-boosty-button-e75673bb.svg" alt="Da Rússia, Belarus ou CEI. Assinatura mensal. Visa / Mastercard de qualquer país (USD, EUR) · cartões russos (Mir) · SBP · SberPay" width="370"></a>
 </p>
 <p>
 <a href="DONATE.pt.md"><b>Todas as formas de apoiar, com instruções</b></a> · <a href="https://timoncool.github.io/dub-studio/donate.html">no site</a>
