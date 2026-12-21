@@ -14,6 +14,12 @@
   body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  .studio-tabs{display:flex;gap:4px;overflow-x:auto;padding-top:8px;margin:0}
+  .studio-tabs a{white-space:nowrap;padding:6px 14px;border:1px solid transparent;border-bottom:none;border-radius:9px 9px 0 0;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none}
+  .studio-tabs a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .studio-tabs a[aria-current="page"]{color:var(--text);border-color:var(--border);background:rgba(198,242,78,.12);box-shadow:inset 0 2px 0 var(--accent)}
+  @media(max-width:575px){.studio-tabs{display:grid;grid-template-columns:1fr 1fr}.studio-tabs a{padding:5px;text-align:center;font-size:12px}}
   header{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);background:rgba(11,12,14,.7);border-bottom:1px solid var(--border)}
   header .wrap{display:flex;align-items:center;gap:16px;height:60px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
@@ -229,7 +235,12 @@
 </style>
 </head>
 <body data-hub-app="dub">
-<header><div class="wrap">
+<header><div class="wrap"><nav class="studio-tabs" aria-label="Studios">
+    <a href="https://timoncool.github.io/art-studio/">Art Studio</a>
+    <a href="https://timoncool.github.io/speech-studio/">Speech Studio</a>
+    <a href="https://timoncool.github.io/dub-studio/?lang=en" aria-current="page">Dub Studio</a>
+    <a href="https://timoncool.github.io/YuE2-Studio/">Ultimate Music Studio</a>
+    </nav></div><div class="wrap">
   <a class="logo" href="./"><img src="favicon.svg" alt="Dub Studio"/>Dub Studio</a>
   <nav>
     <a href="https://github.com/timoncool/dub-studio">GitHub</a>
@@ -1345,6 +1356,14 @@
   function applyLang(lang){
     var d=I18N[lang]||I18N.en;
     document.documentElement.lang=lang;
+  document.querySelectorAll('.studio-tabs a').forEach(a => {
+    const u = new URL(a.href);
+    const folder = u.pathname.split('/')[1];
+    const lang = document.documentElement.lang;
+    if (folder === 'dub-studio') u.searchParams.set('lang', lang);
+    else u.pathname = '/' + folder + '/' + (lang === 'en' || (folder === 'YuE2-Studio' && !['ru','zh','pt'].includes(lang)) ? '' : lang + '.html');
+    a.href = u.href;
+  });
     if(d.title) document.title=d.title;
     document.querySelectorAll('[data-i18n]').forEach(function(el){
       var k=el.getAttribute('data-i18n');
