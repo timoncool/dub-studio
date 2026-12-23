@@ -4,6 +4,12 @@ What changed, newest first. Dates are release dates; the app is versioned by its
 build. Every change a user can see is written here in the commit that makes it, and the
 release notes on GitHub are taken from the release's section.
 
+## Unreleased
+
+### Fixed
+
+- **A new project keeps the target language you chose** ([#77](https://github.com/timoncool/dub-studio/issues/77)): until its analysis finished, or for good when the analysis was cancelled or failed, the recent projects list showed it as Russian.
+
 ## 2026-11-11 — 4.6.0
 
 ### Added
