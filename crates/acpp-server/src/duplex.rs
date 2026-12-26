@@ -10,6 +10,9 @@ use tokio::sync::{mpsc as async_mpsc, watch, Notify};
 use tokio_stream::wrappers::ReceiverStream;
 use tokio_stream::StreamExt;
 
+pub(crate) mod control;
+use control::{DuplexEvent, Port};
+
 const QUEUE: usize = 8;
 const MAX_SAMPLES: usize = 32 * 1024;
 const MAX_PACKET: usize = 1024 * 1024;
@@ -27,6 +30,7 @@ pub struct LiveSpeechRequest {
 
 #[derive(Debug, PartialEq)]
 pub enum LiveSpeechEvent {
+    Duplex(DuplexEvent),
     TextDelta(String),
     /// Mono signed PCM16 samples in playback order.
     AudioDelta(Vec<i16>),
@@ -40,6 +44,7 @@ type Reply = Result<LiveSpeechEvent, AcppError>;
 
 /// Feed and receive from separate threads if needed. One reader drains the events in order.
 pub struct LiveSpeech {
+    control: Option<Port>,
     input: Mutex<Option<async_mpsc::Sender<Vec<u8>>>>,
     events: Mutex<mpsc::Receiver<Reply>>,
     space: Arc<Notify>,
@@ -51,10 +56,20 @@ impl Server {
     pub fn live_speech(&self, request: &LiveSpeechRequest) -> Result<LiveSpeech, AcppError> {
         LiveSpeech::open(&self.base, request)
     }
+
+    /// Explicit studio.duplex.v1 opt-in. Wait for SessionStarted and ReplyStarted before control.
+    pub fn live_speech_duplex(&self, request: &LiveSpeechRequest, model: &crate::DuplexModel) -> Result<LiveSpeech, AcppError> {
+        model.validate(&self.config, request)?;
+        LiveSpeech::start(&self.base, request, Some(model.profile()))
+    }
 }
 
 impl LiveSpeech {
     fn open(base: &str, request: &LiveSpeechRequest) -> Result<Self, AcppError> {
+        Self::start(base, request, None)
+    }
+
+    fn start(base: &str, request: &LiveSpeechRequest, profile: Option<crate::DuplexProfile>) -> Result<Self, AcppError> {
         if request.sample_rate == 0 || request.model.trim().is_empty() {
             return Err(AcppError::Protocol("live speech needs a model and a positive sample rate".into()));
         }
@@ -75,6 +90,13 @@ impl LiveSpeech {
                 }
             }
         }
+        let (control, worker) = match profile {
+            Some(profile) => {
+                let (port, worker) = Port::new(profile);
+                (Some(port), Some(worker))
+            }
+            None => (None, None),
+        };
         let (input, pcm) = async_mpsc::channel(QUEUE);
         let (sender, events) = mpsc::sync_channel(QUEUE);
         let space = Arc::new(Notify::new());
@@ -89,14 +111,14 @@ impl LiveSpeech {
                     biased;
                     _ = stop.changed() => {}
                     _ = async {
-                        if let Err(error) = stream(url, pcm, &output).await {
+                        if let Err(error) = stream(url, pcm, &output, worker).await {
                             output.send(Err(error)).await;
                         }
                     } => {}
                 }
             });
         }).map_err(|e| AcppError::Io(format!("live speech worker: {e}")))?;
-        Ok(Self { input: Mutex::new(Some(input)), events: Mutex::new(events), space, cancelled })
+        Ok(Self { control, input: Mutex::new(Some(input)), events: Mutex::new(events), space, cancelled })
     }
 
     fn check_cancelled(&self) -> Result<(), AcppError> {
@@ -129,6 +151,9 @@ impl LiveSpeech {
     /// Closes just the upload after queued samples. Keep reading until `LiveSpeechEvent::Done`.
     pub fn finish_input(&self) -> Result<(), AcppError> {
         self.check_cancelled()?;
+        if let Some(port) = &self.control {
+            port.finish();
+        }
         self.input.lock().unwrap_or_else(|p| p.into_inner()).take();
         Ok(())
     }
@@ -137,15 +162,21 @@ impl LiveSpeech {
     pub fn next_event(&self, timeout: Duration) -> Result<Option<LiveSpeechEvent>, AcppError> {
         self.check_cancelled()?;
         let events = self.events.try_lock().map_err(|e| AcppError::Io(format!("live speech reader: {e}")))?;
-        let reply = events.recv_timeout(timeout);
-        self.check_cancelled()?;
-        match reply {
-            Ok(event) => {
-                self.space.notify_one();
-                event.map(Some)
+        let start = std::time::Instant::now();
+        loop {
+            let reply = events.recv_timeout(timeout.saturating_sub(start.elapsed()));
+            self.check_cancelled()?;
+            match reply {
+                Ok(event) => {
+                    self.space.notify_one();
+                    let event = event?;
+                    if !self.control.as_ref().is_some_and(|port| port.discard(&event)) {
+                        return Ok(Some(event));
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => return Ok(None),
+                Err(mpsc::RecvTimeoutError::Disconnected) => return Err(AcppError::Protocol("live speech stream already closed".into())),
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => Ok(None),
-            Err(mpsc::RecvTimeoutError::Disconnected) => Err(AcppError::Protocol("live speech stream already closed".into())),
         }
     }
 
@@ -185,14 +216,20 @@ fn http_error(error: reqwest::Error) -> AcppError {
     AcppError::Io(format!("audiocpp_server live speech: {}", error.without_url()))
 }
 
-async fn stream(url: reqwest::Url, pcm: async_mpsc::Receiver<Vec<u8>>, output: &Output) -> Result<(), AcppError> {
+async fn stream(url: reqwest::Url, pcm: async_mpsc::Receiver<Vec<u8>>, output: &Output, worker: Option<control::Worker>) -> Result<(), AcppError> {
     let http = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build().map_err(http_error)?;
     let pieces = ReceiverStream::new(pcm).map(Ok::<_, std::io::Error>);
-    let mut response = http.post(url)
+    let mut request = http.post(url.clone())
         .header("Content-Type", "application/octet-stream")
         .header("Accept", "text/event-stream")
-        .body(reqwest::Body::wrap_stream(pieces))
-        .send().await.map_err(http_error)?;
+        .body(reqwest::Body::wrap_stream(pieces));
+    if let Some(worker) = &worker {
+        request = worker.request(request);
+    }
+    let mut response = request.send().await.map_err(http_error)?;
+    if let Some(worker) = worker {
+        return worker.run(http, url, response, output).await;
+    }
     let status = response.status();
     let mut packet = Vec::new();
     if !status.is_success() {
@@ -205,6 +242,11 @@ async fn stream(url: reqwest::Url, pcm: async_mpsc::Receiver<Vec<u8>>, output: &
         return Err(crate::speech::server_error(status.as_u16(), &String::from_utf8_lossy(&packet)));
     }
 
+    read_sse(response, output, None).await
+}
+
+async fn read_sse(mut response: reqwest::Response, output: &Output, session: Option<&control::Session>) -> Result<(), AcppError> {
+    let mut packet = Vec::new();
     let mut line_start = 0;
     let mut audio_done = false;
     while let Some(chunk) = response.chunk().await.map_err(http_error)? {
@@ -232,7 +274,11 @@ async fn stream(url: reqwest::Url, pcm: async_mpsc::Receiver<Vec<u8>>, output: &
                     return Ok(());
                 }
                 Some(Event::Data(data)) => {
-                    if let Some(event) = decode(&data)? {
+                    let event = match session {
+                        Some(session) => session.decode(&data)?,
+                        None => decode(&data)?,
+                    };
+                    if let Some(event) = event {
                         if matches!(event, LiveSpeechEvent::AudioDone { .. }) {
                             audio_done = true;
                         }

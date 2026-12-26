@@ -22,9 +22,10 @@ mod tasks;
 
 pub use tasks::{task_artifact, task_artifacts, task_audio, TaskArtifact, TaskAudio};
 pub use asr::{TranscribeRequest, Transcript, TranscriptSpan, TranscriptWord};
-pub use config::{Backend, Mode, ModelEntry, ServerConfig};
+pub use config::{Backend, DuplexFilePin, DuplexModel, DuplexPackage, DuplexProfile, Mode, ModelEntry, ServerConfig};
 pub use diar::SpeakerTurn;
 pub use duplex::{LiveSpeech, LiveSpeechEvent, LiveSpeechRequest};
+pub use duplex::control::{ControlAck, DuplexCommand, DuplexEvent, DuplexReply, DuplexSession, ReplyEvent, ReplyReason};
 pub use live::{LiveAsr, LiveHeard};
 pub use process::Server;
 pub use registry::{DeviceIntent, DeviceKey, Servers, SERVERS};
