@@ -18,6 +18,7 @@ release notes on GitHub are taken from the release's section.
 
 ### Fixed
 
+- **Temporary server files.** Starting a voice server no longer overwrites logs from an earlier session. Dub Studio removes its own temporary files when the server stops.
 - **Slow translation servers.** If a server accepts your request but takes too long to answer, Dub Studio now reports a timeout instead of saying the server is unreachable.
 - **Russian numbers are voiced as words**, with the same rules as Speech Studio: before a Russian line goes to the voice, numbers, dates, years, centuries, times, ordinals, fractions, money, units, phone numbers, mail and site addresses become words in the case and gender their sentence asks for («в 1945 году» → «в тысяча девятьсот сорок пятом году», «150 руб.» → «сто пятьдесят рублей»); the engines' tags stay as they are.
 - **A voice download that broke off goes on from where it stopped**, as in Speech Studio: a catalogue voice or the voice pack takes the rest of the file up to three times, and the part stays for the next press.
