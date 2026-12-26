@@ -13,7 +13,9 @@
 //! напрямую.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
+
+use dub_core::proc::target::{ChildTarget, Visibility};
 
 pub mod asset;
 mod wav;
@@ -125,19 +127,30 @@ pub fn separate(
     cli: &Path,
     model: &Path,
 ) -> Result<SepResult, SepError> {
+    separate_on(mix_wav, out_dir, cli, model, ChildTarget::Inherit)
+}
+
+pub fn separate_on(
+    mix_wav: &Path,
+    out_dir: &Path,
+    cli: &Path,
+    model: &Path,
+    target: ChildTarget<'_>,
+) -> Result<SepResult, SepError> {
     if !cli.is_file() {
         return Err(SepError::EngineMissing(cli.to_path_buf()));
     }
     if !model.is_file() {
         return Err(SepError::ModelMissing(model.to_path_buf()));
     }
+    let engine = Separation::new(cli, model, target, Visibility::inherited())?;
     let part = part_dir(out_dir);
     if part.exists() {
         std::fs::remove_dir_all(&part)
             .map_err(|e| SepError::Wav(format!("remove {}: {e}", part.display())))?;
     }
     std::fs::create_dir_all(&part).map_err(|e| SepError::Wav(e.to_string()))?;
-    if let Err(e) = separate_into(mix_wav, &part, cli, model) {
+    if let Err(e) = separate_into(mix_wav, &part, &engine, &mut dub_core::proc::output) {
         let _ = std::fs::remove_dir_all(&part);
         return Err(e);
     }
@@ -154,12 +167,43 @@ pub fn separate(
     })
 }
 
+struct Separation<'a> {
+    cli: &'a Path,
+    model: &'a Path,
+    target: ChildTarget<'a>,
+    visibility: Visibility,
+}
+
+impl<'a> Separation<'a> {
+    fn new(cli: &'a Path, model: &'a Path, target: ChildTarget<'a>, visibility: Visibility) -> Result<Self, SepError> {
+        target.validate(&visibility).map_err(SepError::Spawn)?;
+        let dir = cli.parent();
+        let build = dir.and_then(Path::file_name).and_then(|s| s.to_str());
+        let compatible = match target {
+            ChildTarget::Inherit => true,
+            ChildTarget::Cpu => is_cpu_build(cli),
+            ChildTarget::Vulkan { .. } => build == Some("bsroformer-vulkan"),
+            ChildTarget::Cuda { .. } => match build {
+                Some("bsroformer" | "bsroformer-cuda12") => true,
+                Some("bsroformer-cpu" | "bsroformer-vulkan") => false,
+                _ => std::env::var_os("DUB_STUDIO_BSROFORMER_DIR").is_some_and(|d| dir == Some(Path::new(&d))),
+            },
+        };
+        if !compatible {
+            return Err(SepError::Spawn(format!("selected device incompatible with separation build {}", cli.display())));
+        }
+        Ok(Self { cli, model, target, visibility })
+    }
+}
+
+type Execute<'a> = dyn FnMut(&mut Command) -> std::io::Result<Output> + 'a;
+
 /// Сепарация в готовый пустой каталог `out_dir` (без атомарности — её даёт `separate`).
 fn separate_into(
     mix_wav: &Path,
     out_dir: &Path,
-    cli: &Path,
-    model: &Path,
+    engine: &Separation<'_>,
+    execute: &mut Execute<'_>,
 ) -> Result<SepResult, SepError> {
     let vocals = out_dir.join("vocals.wav");
     let instrumental = out_dir.join("instrumental.wav");
@@ -169,10 +213,10 @@ fn separate_into(
     // память O(окна) при том же качестве (стыки в перекрытии, шов заглажен фейдом 1с).
     let (_, _, dur) = wav::probe(mix_wav).map_err(SepError::Wav)?;
     if dur > SEP_WINDOW_GATE_SECS {
-        return separate_windowed(mix_wav, out_dir, cli, model, dur);
+        return separate_windowed(mix_wav, out_dir, engine, dur, execute);
     }
 
-    run_cli(cli, model, mix_wav, &vocals)?;
+    run_cli(engine, mix_wav, &vocals, execute)?;
     if !vocals.is_file() {
         return Err(SepError::NoOutput(vocals));
     }
@@ -200,9 +244,9 @@ const SEP_CROSSFADE_SECS: f64 = 1.0;
 fn separate_windowed(
     mix_wav: &Path,
     out_dir: &Path,
-    cli: &Path,
-    model: &Path,
+    engine: &Separation<'_>,
     dur: f64,
+    execute: &mut Execute<'_>,
 ) -> Result<SepResult, SepError> {
     let (sr, ch, _) = wav::probe(mix_wav).map_err(SepError::Wav)?;
     let ch = ch.max(1);
@@ -225,7 +269,7 @@ fn separate_windowed(
         let win_voc = out_dir.join(format!("sep_win_{i}_voc.wav"));
         let chunk = wav::read_f32_range(mix_wav, g0, g1 - g0).map_err(SepError::Wav)?;
         wav::write_f32(&win_in, &chunk).map_err(SepError::Wav)?;
-        run_cli(cli, model, &win_in, &win_voc)?;
+        run_cli(engine, &win_in, &win_voc, execute)?;
         let voc = wav::read_f32(&win_voc).map_err(SepError::Wav)?;
         let _ = std::fs::remove_file(&win_in);
         let _ = std::fs::remove_file(&win_voc);
@@ -349,7 +393,8 @@ fn engine_tail(stdout: &str, stderr: &str) -> String {
 
 /// Запустить сайдкар без окна консоли, cwd=папка движка (ради ggml-DLL), дождаться, проверить код.
 /// Эталон — voiceclean.rs::run_cli из Higgs-Ultimate.
-fn run_cli(cli: &Path, model: &Path, input: &Path, output: &Path) -> Result<(), SepError> {
+fn run_cli(engine: &Separation<'_>, input: &Path, output: &Path, execute: &mut Execute<'_>) -> Result<(), SepError> {
+    let cli = engine.cli;
     // cwd меняем на папку движка (ради ggml-DLL), потому ВСЕ пути аргументов делаем абсолютными —
     // иначе относительный путь модели/входа резолвится от чужого cwd и «файл не найден».
     let abs = |p: &Path| -> PathBuf {
@@ -362,7 +407,8 @@ fn run_cli(cli: &Path, model: &Path, input: &Path, output: &Path) -> Result<(), 
         }
     };
     let mut cmd = Command::new(abs(cli));
-    cmd.arg(engine_path(&abs(model))?).arg(engine_path(&abs(input))?).arg(engine_path(&abs(output))?);
+    engine.target.prepare(&mut cmd, &engine.visibility).map_err(SepError::Spawn)?;
+    cmd.arg(engine_path(&abs(engine.model))?).arg(engine_path(&abs(input))?).arg(engine_path(&abs(output))?);
     if let Some(dir) = cli.parent() {
         cmd.current_dir(abs(dir));
         dub_core::proc::libraries_beside(&mut cmd, &abs(dir));
@@ -372,14 +418,14 @@ fn run_cli(cli: &Path, model: &Path, input: &Path, output: &Path) -> Result<(), 
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
-    let out = dub_core::proc::output(&mut cmd).map_err(|e| SepError::Spawn(e.to_string()))?;
+    let out = execute(&mut cmd).map_err(|e| SepError::Spawn(e.to_string()))?;
     let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     if !out.status.success() {
         return Err(SepError::EngineFailed { code: out.status.code(), tail: engine_tail(&stdout, &stderr) });
     }
     let lines = || stdout.lines().chain(stderr.lines()).map(str::trim);
     let backend = lines().find_map(|l| l.strip_prefix("Using backend:")).map(str::trim);
-    tracing::info!("BSRoformer {}: backend {}", cli.display(), backend.unwrap_or("not named"));
+    tracing::info!("BSRoformer {}: backend {}", cli.display(), backend.unwrap_or("unknown"));
     if backend == Some("CPU") && !is_cpu_build(cli) {
         let why: Vec<&str> = lines().filter(|l| l.starts_with("ggml_cuda_init") || l.starts_with("ggml_vulkan")).collect();
         return Err(SepError::FellBackToCpu(if why.is_empty() { "Using backend: CPU".to_string() } else { why.join(" | ") }));
@@ -390,6 +436,125 @@ fn run_cli(cli: &Path, model: &Path, input: &Path, output: &Path) -> Result<(), 
 /// The CLI is the processor build (`tools/bsroformer-cpu`); every other build is for a graphics card.
 fn is_cpu_build(cli: &Path) -> bool {
     cli.parent().and_then(|d| d.file_name()).is_some_and(|n| n == "bsroformer-cpu")
+}
+
+#[cfg(test)]
+mod device_tests {
+    use super::*;
+    use std::ffi::OsStr;
+
+    const A: &str = "GPU-01234567-89ab-cdef-0123-456789abcdef";
+    const B: &str = "GPU-fedcba98-7654-3210-fedc-ba9876543210";
+    const VK: ChildTarget<'static> = ChildTarget::Vulkan { physical_index: 4 };
+
+    fn visibility() -> Visibility {
+        Visibility { cuda: Some(format!("{B},{A}").into()), vulkan: Some("7,4".into()) }
+    }
+
+    fn success(log: &str) -> Output {
+        Output { status: Default::default(), stdout: vec![], stderr: log.as_bytes().to_vec() }
+    }
+
+    fn inspect(build: &str, target: ChildTarget<'_>, log: &str, check: impl Fn(&Command)) -> Result<(), SepError> {
+        let cli = engine_cli_of(Path::new("root"), build);
+        let engine = Separation::new(&cli, Path::new("model.gguf"), target, visibility())?;
+        run_cli(&engine, Path::new("input.wav"), Path::new("output.wav"), &mut |cmd| {
+            assert_eq!(cmd.get_args().count(), 3);
+            assert_eq!(cmd.get_current_dir(), Path::new(cmd.get_program()).parent());
+            assert!(!cmd.get_envs().any(|(key, _)| key == "PATH"));
+            check(cmd);
+            Ok(success(log))
+        })
+    }
+
+    fn mask<'a>(cmd: &'a Command, key: &str) -> Option<&'a OsStr> {
+        cmd.get_envs().find(|(k, _)| *k == key).map(|(_, value)| value.unwrap())
+    }
+
+    #[test]
+    fn parallel_cuda_commands_are_isolated_and_do_not_change_the_parent() {
+        let parent = || ["CUDA_VISIBLE_DEVICES", "GGML_VK_VISIBLE_DEVICES", "PATH"].map(std::env::var_os);
+        let before = parent();
+        std::thread::scope(|scope| {
+            for uuid in [A, B] {
+                scope.spawn(move || {
+                    inspect("cuda12", ChildTarget::Cuda { uuid }, "Using backend: CUDA0", |cmd| {
+                        assert_eq!(mask(cmd, "CUDA_VISIBLE_DEVICES"), Some(OsStr::new(uuid)));
+                        assert_eq!(mask(cmd, "GGML_VK_VISIBLE_DEVICES"), None);
+                    }).unwrap();
+                });
+            }
+        });
+        assert_eq!(parent(), before);
+    }
+
+    #[test]
+    fn only_compatible_builds_run_and_cpu_or_inherit_leave_masks_alone() {
+        for (build, target) in [
+            ("cpu", VK),
+            ("vulkan", ChildTarget::Cpu),
+            ("cuda12", VK),
+            ("vulkan", ChildTarget::Cuda { uuid: B }),
+        ] {
+            assert!(matches!(inspect(build, target, "", |_| panic!("unexpected spawn")), Err(SepError::Spawn(_))));
+        }
+        for (build, target) in [("cpu", ChildTarget::Cpu), ("cuda12", ChildTarget::Inherit)] {
+            inspect(build, target, if build == "cpu" { "Using backend: CPU" } else { "" }, |cmd| {
+                assert_eq!(mask(cmd, "CUDA_VISIBLE_DEVICES"), None);
+                assert_eq!(mask(cmd, "GGML_VK_VISIBLE_DEVICES"), None);
+            }).unwrap();
+        }
+    }
+
+    #[test]
+    fn invalid_and_excluding_masks_do_not_widen_visibility_or_poison_a_retry() {
+        let cli = engine_cli_of(Path::new("root"), "vulkan");
+        for mask in ["7,1", "7,,4", "-1,4", "", "4,4", "0,1"] {
+            let masks = Visibility { cuda: None, vulkan: Some(mask.into()) };
+            assert!(Separation::new(&cli, Path::new("model.gguf"), VK, masks).is_err(), "{mask}");
+        }
+        inspect("vulkan", VK, "Using backend: Vulkan0", |cmd| {
+            assert_eq!(mask(cmd, "GGML_VK_VISIBLE_DEVICES"), Some(OsStr::new("4")));
+        }).unwrap();
+    }
+
+    #[test]
+    fn successful_exit_on_cpu_is_an_error_for_gpu_builds() {
+        let log = "ggml_cuda_init: failed\nUsing backend: CPU";
+        for target in [ChildTarget::Cuda { uuid: B }, ChildTarget::Inherit] {
+            let err = inspect("cuda12", target, log, |_| {}).unwrap_err();
+            assert!(matches!(err, SepError::FellBackToCpu(why) if why.contains("ggml_cuda_init: failed")));
+        }
+        assert!(matches!(inspect("vulkan", VK, "Using backend: CPU", |_| {}), Err(SepError::FellBackToCpu(_))));
+    }
+
+    #[test]
+    fn whole_file_and_every_window_use_the_same_physical_device() {
+        let dir = std::env::temp_dir().join(format!("dub-sep-target-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let cli = engine_cli_of(&dir, "vulkan");
+        let model = dir.join("model.gguf");
+        let engine = Separation::new(&cli, &model, VK, visibility()).unwrap();
+        let mix = dir.join("mix.wav");
+        for (frames, expected) in [(10, 1), (2500, 3)] {
+            let out = dir.join(frames.to_string());
+            std::fs::create_dir(&out).unwrap();
+            wav::write_f32(&mix, &wav::Audio { sample_rate: 1, channels: 1, data: vec![0.25; frames] }).unwrap();
+            let mut calls = 0;
+            let stems = separate_into(&mix, &out, &engine, &mut |cmd| {
+                calls += 1;
+                assert_eq!(mask(cmd, "GGML_VK_VISIBLE_DEVICES"), Some(OsStr::new("4")));
+                assert_eq!(mask(cmd, "CUDA_VISIBLE_DEVICES"), None);
+                let args: Vec<_> = cmd.get_args().collect();
+                std::fs::copy(args[1], args[2])?;
+                Ok(success("Using backend: Vulkan0"))
+            }).unwrap();
+            assert_eq!(calls, expected);
+            assert_eq!(wav::read_f32(&stems.vocals).unwrap().data.len(), frames);
+            assert!(stems.instrumental.is_file());
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }
 
 #[cfg(test)]

@@ -49,6 +49,7 @@ type FnSampleRate = unsafe extern "C" fn() -> u32;
 type FnLastError = unsafe extern "C" fn() -> *const c_char;
 type FnLoad = unsafe extern "C" fn(*const c_char, u32, u32) -> *mut RawEngine;
 type FnLoadEx = unsafe extern "C" fn(*const c_char, u32, u32, u32) -> *mut RawEngine;
+type FnSetRuIpaCompat = unsafe extern "C" fn(*mut RawEngine, i32) -> i32;
 type FnExperts = unsafe extern "C" fn(*mut RawEngine, *mut u32, *mut u64, *mut u64) -> i32;
 type FnFree = unsafe extern "C" fn(*mut RawEngine);
 type FnSpeak = unsafe extern "C" fn(*mut RawEngine, *const c_char, *const c_char, *const c_char, *const Params, *mut *mut f32, *mut usize) -> i32;
@@ -95,6 +96,7 @@ unsafe extern "C" fn chunk_trampoline(audio: *const f32, len: usize, user: *mut 
 pub struct DramaEngine {
     api: Api,
     raw: *mut RawEngine,
+    ipa: Option<bool>,
     _lib: Library,
 }
 
@@ -116,6 +118,19 @@ impl DramaEngine {
     /// иначе свободная без 1 ГБ). Не влезает модель целиком — эксперты (18 ГБ из 21) живут в RAM, а остаток лимита
     /// идёт под кэш экспертов в видеопамяти: звук тот же, меньше видеопамяти — медленнее.
     pub fn load_limited(dll: &Path, lib_dirs: &[&Path], model_dir: &Path, max_len: u32, vram_limit_mb: u32) -> Result<Self, DramaError> {
+        Self::load_limited_with_ipa(dll, lib_dirs, model_dir, max_len, vram_limit_mb, None)
+    }
+
+    /// Как `load_limited`: `None` оставляет настройки DLL, `Some(false)` передаёт IPA без преобразования,
+    /// `Some(true)` включает совместимость для русских фонем. Оба явных режима требуют `drama_set_ru_ipa_compat`.
+    pub fn load_limited_with_ipa(
+        dll: &Path,
+        lib_dirs: &[&Path],
+        model_dir: &Path,
+        max_len: u32,
+        vram_limit_mb: u32,
+        ipa: Option<bool>,
+    ) -> Result<Self, DramaError> {
         for dir in lib_dirs.iter().copied().chain(dll.parent()) {
             add_dll_directory(dir);
         }
@@ -140,6 +155,14 @@ impl DramaEngine {
                 cancel: sym!("drama_cancel"),
             }
         };
+        let configure_ipa = match ipa {
+            None => None,
+            Some(enabled) => {
+                let setter = unsafe { lib.get::<FnSetRuIpaCompat>(b"drama_set_ru_ipa_compat\0") }
+                    .map_err(|e| DramaError::Load(format!("drama_set_ru_ipa_compat: {e}")))?;
+                Some((*setter, enabled))
+            }
+        };
         let dir = cstring(&model_dir.to_string_lossy(), "model_dir")?;
         let raw = match (api.load_ex, vram_limit_mb) {
             (Some(load_ex), _) => unsafe { load_ex(dir.as_ptr(), max_len, 512, vram_limit_mb) },
@@ -149,7 +172,20 @@ impl DramaEngine {
         if raw.is_null() {
             return Err(DramaError::Engine(unsafe { last_error(&api) }));
         }
-        Ok(Self { api, raw, _lib: lib })
+        let engine = Self { api, raw, ipa, _lib: lib };
+        if let Some((setter, enabled)) = configure_ipa {
+            let code = unsafe { setter(engine.raw, i32::from(enabled)) };
+            if code != DRAMA_OK {
+                let message = unsafe { last_error(&engine.api) };
+                return Err(DramaError::Engine(format!("drama_set_ru_ipa_compat ({code}): {message}")));
+            }
+        }
+        Ok(engine)
+    }
+
+    /// Режим, заданный при создании экземпляра; `None` не указывает, какой режим DLL выбрала сама.
+    pub fn ipa_mode(&self) -> Option<bool> {
+        self.ipa
     }
 
     /// Эксперты в RAM (а не в видеопамяти) и обращения к их кэшу с загрузки: (попадания, копии из RAM).

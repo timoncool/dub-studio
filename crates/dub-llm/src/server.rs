@@ -6,12 +6,15 @@
 //! n_gpu_layers=-1 (все слои на GPU), n_ctx=12288, flash_attn=true — как в Llama(...) там.
 
 use std::collections::VecDeque;
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+use dub_core::proc::target::{ChildTarget, Visibility};
 
 use crate::LlmError;
 
@@ -142,11 +145,16 @@ fn free_port() -> Result<u16, LlmError> {
 
 /// The devices the llama-server build can put layers on (`--list-devices`: `  CUDA0: <card> (<total> MiB, <free> MiB
 /// free)`), and what it said when it found none: its ggml init lines, or its whole answer.
-fn list_devices(bin: &Path) -> Result<(Vec<String>, String), LlmError> {
-    let mut cmd = Command::new(bin);
-    cmd.arg("--list-devices");
+fn list_devices(mut cmd: Command) -> Result<(Vec<String>, String), LlmError> {
     let out = dub_core::proc::output(&mut cmd).map_err(|e| LlmError::Spawn(format!("llama-server --list-devices: {e}")))?;
     let text = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    if !out.status.success() {
+        return Err(LlmError::NoGpuDevice { detail: format!("--list-devices {}: {text}", out.status) });
+    }
+    Ok(parse_devices(&text))
+}
+
+fn parse_devices(text: &str) -> (Vec<String>, String) {
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     let devices: Vec<String> = lines
         .iter()
@@ -157,28 +165,71 @@ fn list_devices(bin: &Path) -> Result<(Vec<String>, String), LlmError> {
         .collect();
     let said: Vec<&str> = lines.iter().copied().filter(|l| l.contains("ggml_cuda_init") || l.contains("ggml_vulkan")).collect();
     let detail = if said.is_empty() { lines.join(" | ") } else { said.join(" | ") };
-    Ok((devices, detail))
+    (devices, detail)
 }
 
-impl LlamaServer {
-    /// Поднять сервер и дождаться готовности (/health -> ok). Ошибка если бинарь/модель отсутствуют,
-    /// процесс упал или не поднялся за ready_timeout_secs.
-    pub fn start(opts: &ServerOpts) -> Result<Self, LlmError> {
-        if !opts.bin.is_file() {
-            return Err(LlmError::BinaryMissing(opts.bin.clone()));
-        }
-        if !opts.model.is_file() {
-            return Err(LlmError::ModelMissing(opts.model.clone()));
-        }
-        let ngl = std::env::var("DUB_STUDIO_LLAMA_NGL").ok().and_then(|s| s.trim().parse::<i32>().ok()).unwrap_or(opts.n_gpu_layers);
-        if ngl != 0 {
-            let (devices, detail) = list_devices(&opts.bin)?;
-            if devices.is_empty() {
-                return Err(LlmError::NoGpuDevice { detail });
+struct Launch<'a> {
+    target: ChildTarget<'a>,
+    visibility: Visibility,
+    ngl: i32,
+}
+
+impl<'a> Launch<'a> {
+    fn new(opts: &ServerOpts, target: ChildTarget<'a>, visibility: Visibility, override_ngl: Option<&OsStr>) -> Result<Self, LlmError> {
+        target.validate(&visibility).map_err(LlmError::Spawn)?;
+        let parsed = override_ngl.and_then(OsStr::to_str).and_then(|s| s.trim().parse::<i32>().ok());
+        let ngl = parsed.unwrap_or(if target == ChildTarget::Cpu { 0 } else { opts.n_gpu_layers });
+        if target != ChildTarget::Inherit {
+            if override_ngl.is_some() && (parsed.is_none() || ngl < -1 || (ngl == 0) != (target == ChildTarget::Cpu)) {
+                return Err(LlmError::Spawn("DUB_STUDIO_LLAMA_NGL is incompatible with the selected device".into()));
             }
-            tracing::info!("llama-server {}: devices {}", opts.bin.display(), devices.join("; "));
+            if target != ChildTarget::Cpu && ngl == 0 {
+                return Err(LlmError::Spawn("GPU selection requires nonzero n_gpu_layers".into()));
+            }
         }
-        let port = free_port()?;
+        Ok(Self { target, visibility, ngl })
+    }
+
+    // The singleton mask renumbers the selected physical device inside both processes.
+    fn device(&self) -> Option<&'static str> {
+        match self.target {
+            ChildTarget::Inherit => None,
+            ChildTarget::Cpu => Some("none"),
+            ChildTarget::Cuda { .. } => Some("CUDA0"),
+            ChildTarget::Vulkan { .. } => Some("Vulkan0"),
+        }
+    }
+
+    fn command(&self, bin: &Path) -> Result<Command, LlmError> {
+        let mut cmd = Command::new(bin);
+        self.target.prepare(&mut cmd, &self.visibility).map_err(LlmError::Spawn)?;
+        Ok(cmd)
+    }
+
+    fn probe_command(&self, bin: &Path) -> Result<Option<Command>, LlmError> {
+        if self.ngl == 0 {
+            return Ok(None);
+        }
+        let mut cmd = self.command(bin)?;
+        cmd.arg("--list-devices");
+        Ok(Some(cmd))
+    }
+
+    fn check_devices(&self, devices: &[String], detail: String) -> Result<(), LlmError> {
+        if devices.is_empty() {
+            return Err(LlmError::NoGpuDevice { detail });
+        }
+        if let Some(expected) = self.device() {
+            if devices.len() != 1 || !devices[0].starts_with(&format!("{expected}:")) {
+                return Err(LlmError::NoGpuDevice {
+                    detail: format!("expected only {expected}, found {}: {detail}", devices.join("; ")),
+                });
+            }
+        }
+        Ok(())
+    }
+
+    fn server_command(&self, opts: &ServerOpts, port: u16) -> Result<Command, LlmError> {
         // Env-оверрайды памяти для слабых машин (баг-репорт: OOM «prefill graph» на 32ГБ RAM — на 64ГБ
         // тот же клип проходит). Дают подобрать без пересборки:
         //   DUB_STUDIO_LLAMA_CTX   — контекст (меньше = меньше KV-кэш),
@@ -186,7 +237,7 @@ impl LlamaServer {
         //   DUB_STUDIO_LLAMA_UBATCH/_BATCH — размер батча prefill: ПРЯМОЙ рычаг против «prefill graph»
         //   (граф вычислений prefill масштабируется от ubatch; меньше ubatch = меньше пиковый буфер).
         let ctx = env_u32_pos("DUB_STUDIO_LLAMA_CTX").unwrap_or(opts.ctx_size);
-        let mut cmd = Command::new(&opts.bin);
+        let mut cmd = self.command(&opts.bin)?;
         cmd.arg("-m")
             .arg(&opts.model)
             .arg("--host")
@@ -211,8 +262,14 @@ impl LlamaServer {
             .arg("off");
         // -1 leaves the placement to llama-server's --fit, which adjusts only arguments that are not given: an explicit
         // -ngl puts that many layers on the card even where they do not fit, and the load aborts.
-        if ngl >= 0 {
-            cmd.arg("-ngl").arg(ngl.to_string());
+        if self.ngl >= 0 {
+            cmd.arg("-ngl").arg(self.ngl.to_string());
+        }
+        if let Some(device) = self.device() {
+            cmd.args(["--device", device]);
+        }
+        if self.target == ChildTarget::Cpu {
+            cmd.arg("--no-kv-offload");
         }
         // Лимит батча prefill против OOM «prefill graph» на слабой RAM. Приоритет: настройка UI
         // (opts.ubatch) -> env DUB_STUDIO_LLAMA_UBATCH -> дефолт llama (не передаём флаг).
@@ -220,6 +277,9 @@ impl LlamaServer {
         let batch = env_u32_pos("DUB_STUDIO_LLAMA_BATCH");
         let vision = opts.mmproj.as_ref().is_some_and(|m| m.is_file());
         if vision {
+            if self.target == ChildTarget::Cpu {
+                cmd.arg("--no-mmproj-offload");
+            }
             // Картинка кодируется некаузальным вниманием и обязана целиком влезать в один микробатч
             // (иначе GGML_ASSERT n_ubatch >= n_tokens роняет сервер на первом кадре). Кадр Gemma 4 — до
             // ~1100 токенов, поэтому потолок токенов картинки всегда равен микробатчу.
@@ -243,6 +303,58 @@ impl LlamaServer {
         // ОБА пайпа дренируем в потоки. Если пайп не читать, буфер переполнится и llama-server
         // заблокируется на write -> сервер «висит» и не доходит до готовности (классический дедлок).
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        Ok(cmd)
+    }
+
+    fn check_offload(&self, devices: &[String]) -> Result<(), LlmError> {
+        if self.ngl != 0 {
+            if let Some(line) = devices.iter().find(|l| l.contains("offloaded 0/")) {
+                return Err(LlmError::NoGpuDevice { detail: line.clone() });
+            }
+            if let Some(expected) = self.device() {
+                let mut named = false;
+                for line in devices {
+                    if let Some((_, rest)) = line.split_once("using device ") {
+                        if let Some(id) = rest.split_whitespace().next() {
+                            if id != expected {
+                                return Err(LlmError::NoGpuDevice { detail: format!("expected {expected}: {line}") });
+                            }
+                            named = true;
+                        }
+                    }
+                }
+                if !named {
+                    tracing::info!("llama-server: actual device unknown");
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl LlamaServer {
+    /// Поднять сервер и дождаться готовности (/health -> ok). Ошибка если бинарь/модель отсутствуют,
+    /// процесс упал или не поднялся за ready_timeout_secs.
+    pub fn start(opts: &ServerOpts) -> Result<Self, LlmError> {
+        Self::start_on(opts, ChildTarget::Inherit)
+    }
+
+    pub fn start_on(opts: &ServerOpts, target: ChildTarget<'_>) -> Result<Self, LlmError> {
+        if !opts.bin.is_file() {
+            return Err(LlmError::BinaryMissing(opts.bin.clone()));
+        }
+        if !opts.model.is_file() {
+            return Err(LlmError::ModelMissing(opts.model.clone()));
+        }
+        let ngl = std::env::var_os("DUB_STUDIO_LLAMA_NGL");
+        let launch = Launch::new(opts, target, Visibility::inherited(), ngl.as_deref())?;
+        if let Some(probe) = launch.probe_command(&opts.bin)? {
+            let (devices, detail) = list_devices(probe)?;
+            launch.check_devices(&devices, detail)?;
+            tracing::info!("llama-server {}: devices {}", opts.bin.display(), devices.join("; "));
+        }
+        let port = free_port()?;
+        let mut cmd = launch.server_command(opts, port)?;
         // На Windows cudart/ggml DLL лежат рядом с llama-server.exe (tools/llama) — бинарь находит их
         // сам, доп. настройка PATH не нужна.
 
@@ -289,11 +401,7 @@ impl LlamaServer {
         for line in &devices {
             tracing::info!("llama-server: {line}");
         }
-        if ngl != 0 {
-            if let Some(line) = devices.iter().find(|l| l.contains("offloaded 0/")) {
-                return Err(LlmError::NoGpuDevice { detail: line.clone() });
-            }
-        }
+        launch.check_offload(&devices)?;
         Ok(srv)
     }
 
@@ -364,4 +472,119 @@ pub fn resolve_llama_bin(tools_llama_dir: &Path) -> PathBuf {
         "llama-server"
     };
     tools_llama_dir.join(name)
+}
+
+#[cfg(test)]
+mod device_tests {
+    use super::*;
+
+    const A: &str = "GPU-01234567-89ab-cdef-0123-456789abcdef";
+    const B: &str = "GPU-fedcba98-7654-3210-fedc-ba9876543210";
+
+    fn visibility() -> Visibility {
+        Visibility { cuda: Some(format!("{B},{A}").into()), vulkan: Some("5,2".into()) }
+    }
+
+    fn opts() -> ServerOpts {
+        ServerOpts::new("llama-server", "model.gguf")
+    }
+
+    fn has_pair(cmd: &Command, key: &str, value: &str) -> bool {
+        cmd.get_args().zip(cmd.get_args().skip(1)).any(|(k, v)| k == key && v == value)
+    }
+
+    fn check_commands(target: ChildTarget<'_>, key: &str, value: &str, device: &str) {
+        let opts = opts();
+        let launch = Launch::new(&opts, target, visibility(), None).unwrap();
+        let probe = launch.probe_command(&opts.bin).unwrap().unwrap();
+        assert!(probe.get_args().eq([OsStr::new("--list-devices")]));
+        let main = launch.server_command(&opts, 9123).unwrap();
+        assert!(has_pair(&main, "--device", device));
+        assert!(!main.get_args().any(|arg| arg == "-ngl"));
+        for cmd in [probe, main] {
+            assert!(cmd.get_envs().eq([(OsStr::new(key), Some(OsStr::new(value)))]));
+        }
+    }
+
+    #[test]
+    fn concurrent_probes_and_servers_see_distinct_uuids_as_cuda_zero() {
+        let parent = || ["CUDA_VISIBLE_DEVICES", "GGML_VK_VISIBLE_DEVICES", "DUB_STUDIO_LLAMA_NGL", "PATH"].map(std::env::var_os);
+        let before = parent();
+        std::thread::scope(|scope| {
+            for uuid in [A, B] {
+                scope.spawn(move || check_commands(ChildTarget::Cuda { uuid }, "CUDA_VISIBLE_DEVICES", uuid, "CUDA0"));
+            }
+        });
+        assert_eq!(parent(), before);
+    }
+
+    #[test]
+    fn vulkan_uses_the_physical_index_not_its_position_in_the_mask() {
+        check_commands(ChildTarget::Vulkan { physical_index: 2 }, "GGML_VK_VISIBLE_DEVICES", "2", "Vulkan0");
+        for index in [0, 1, u32::MAX] {
+            assert!(Launch::new(&opts(), ChildTarget::Vulkan { physical_index: index }, visibility(), None).is_err());
+        }
+    }
+
+    #[test]
+    fn unknown_cuda_or_unresolved_masks_fail_before_probe_without_affecting_retries() {
+        for uuid in ["", "0", "GPU-00000000-0000-0000-0000-000000000000", "GPU-01234567", "CUDA0 --device"] {
+            let unmasked = Visibility { cuda: None, vulkan: None };
+            assert!(Launch::new(&opts(), ChildTarget::Cuda { uuid }, unmasked, None).is_err());
+        }
+        let target = ChildTarget::Cuda { uuid: A };
+        for mask in ["", "0", "1,0", "-1", B, &format!("0,{A}"), &format!("{A},{A}")] {
+            let masked = Visibility { cuda: Some(mask.into()), vulkan: None };
+            assert!(Launch::new(&opts(), target, masked, None).is_err(), "{mask}");
+        }
+        check_commands(target, "CUDA_VISIBLE_DEVICES", A, "CUDA0");
+    }
+
+    #[test]
+    fn cpu_disables_offload_including_the_projector_and_inherit_changes_nothing() {
+        let opts = opts().with_mmproj(std::env::current_exe().unwrap());
+        let cpu = Launch::new(&opts, ChildTarget::Cpu, visibility(), None).unwrap();
+        assert!(cpu.probe_command(&opts.bin).unwrap().is_none());
+        let cmd = cpu.server_command(&opts, 9123).unwrap();
+        assert!(has_pair(&cmd, "--device", "none") && has_pair(&cmd, "-ngl", "0"));
+        assert!(cmd.get_args().any(|a| a == "--no-mmproj-offload"));
+        assert!(cmd.get_args().any(|a| a == "--no-kv-offload"));
+
+        let auto = Launch::new(&opts, ChildTarget::Inherit, visibility(), Some(OsStr::new("7"))).unwrap();
+        let probe = auto.probe_command(&opts.bin).unwrap().unwrap();
+        let cmd = auto.server_command(&opts, 9123).unwrap();
+        assert!(has_pair(&cmd, "-ngl", "7"));
+        assert!(!cmd.get_args().any(|a| a == "--device" || a == "--no-mmproj-offload"));
+        assert!(probe.get_envs().next().is_none() && cmd.get_envs().next().is_none());
+    }
+
+    #[test]
+    fn contradictory_layer_overrides_are_errors() {
+        for (target, value) in [
+            (ChildTarget::Cpu, "-1"),
+            (ChildTarget::Cpu, "8"),
+            (ChildTarget::Cuda { uuid: A }, "0"),
+            (ChildTarget::Vulkan { physical_index: 2 }, "bad"),
+        ] {
+            let err = Launch::new(&opts(), target, visibility(), Some(OsStr::new(value))).err().unwrap();
+            assert!(err.to_string().contains("DUB_STUDIO_LLAMA_NGL"));
+        }
+    }
+
+    #[test]
+    fn probe_must_match_and_zero_offload_is_not_success() {
+        let launch = Launch::new(&opts(), ChildTarget::Cuda { uuid: A }, visibility(), None).unwrap();
+        let check = |text: &str| {
+            let (devices, detail) = parse_devices(text);
+            launch.check_devices(&devices, detail)
+        };
+        for text in ["ggml_cuda_init: no device", "Available devices:\n Vulkan0: card", "Available devices:\n CUDA0: a\n CUDA1: b"] {
+            assert!(matches!(check(text), Err(LlmError::NoGpuDevice { .. })));
+        }
+        check("Available devices:\n CUDA0: card").unwrap();
+        assert!(launch.check_offload(&["load_tensors: offloaded 0/40 layers to GPU".into()]).is_err());
+        assert!(launch.check_offload(&["using device CUDA1 (card)".into()]).is_err());
+        launch.check_offload(&["using device CUDA0 (card)".into()]).unwrap();
+        launch.check_offload(&[]).unwrap();
+    }
 }

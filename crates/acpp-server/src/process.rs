@@ -1,15 +1,18 @@
-//! The server process: one per studio, started with its config on a free port, stopped with the studio.
+//! A server process, started with its config on a free port and stopped with the studio.
 
 use crate::{AcppError, ServerConfig};
 use serde_json::{json, Value};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// A running `audiocpp_server`. Dropping it stops the process.
 pub struct Server {
     child: Mutex<Child>,
+    pid: u32,
+    tail_path: PathBuf,
     pub(crate) config: ServerConfig,
     pub(crate) base: String,
     pub(crate) http: reqwest::blocking::Client,
@@ -77,6 +80,31 @@ impl Server {
     /// children join; Linux: the parent-death signal). `prepare` adds what else the studio puts on its processes; the
     /// server's output goes to [`ServerConfig::output_path`].
     pub fn start(config: &ServerConfig, ready_within: Duration, prepare: &dyn Fn(&mut Command)) -> Result<Server, AcppError> {
+        Self::start_checked(config, ready_within, prepare, &|| Ok(()))
+    }
+
+    pub(crate) fn start_registered(
+        config: &ServerConfig,
+        ready_within: Duration,
+        prepare: &dyn Fn(&mut Command),
+        check: &dyn Fn() -> Result<(), AcppError>,
+    ) -> Result<Server, AcppError> {
+        // Two devices or generations may share the same logical data directory, even during a failed start.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let mut instance = config.clone();
+        instance.data_dir.push(format!("instance-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let mut server = Self::start_checked(&instance, ready_within, prepare, check)?;
+        server.config.data_dir.clone_from(&config.data_dir);
+        Ok(server)
+    }
+
+    fn start_checked(
+        config: &ServerConfig,
+        ready_within: Duration,
+        prepare: &dyn Fn(&mut Command),
+        check: &dyn Fn() -> Result<(), AcppError>,
+    ) -> Result<Server, AcppError> {
+        check()?;
         let io = |p: &Path, e: std::io::Error| AcppError::Io(format!("{}: {e}", p.display()));
         std::fs::create_dir_all(&config.data_dir).map_err(|e| io(&config.data_dir, e))?;
         let port = free_port()?;
@@ -99,27 +127,36 @@ impl Server {
         cmd.stdin(Stdio::null()).stdout(out).stderr(err);
         platform_defaults(&mut cmd, config.exe.parent());
         prepare(&mut cmd);
-        let child = cmd.spawn().map_err(|e| AcppError::Spawn { exe: config.exe.display().to_string(), error: e.to_string() })?;
         let http = reqwest::blocking::Client::builder()
             .no_proxy()
             .timeout(None)
             .build()
             .map_err(|e| AcppError::Io(format!("HTTP client: {e}")))?;
-        let server = Server { child: Mutex::new(child), config: config.clone(), base: format!("http://127.0.0.1:{port}"), http };
-        server.wait_ready(ready_within)?;
+        check()?;
+        let child = cmd.spawn().map_err(|e| AcppError::Spawn { exe: config.exe.display().to_string(), error: e.to_string() })?;
+        let server = Server {
+            pid: child.id(),
+            child: Mutex::new(child),
+            tail_path: config.tail_path(),
+            config: config.clone(),
+            base: format!("http://127.0.0.1:{port}"),
+            http,
+        };
+        server.wait_ready(ready_within, check)?;
         Ok(server)
     }
 
-    fn wait_ready(&self, within: Duration) -> Result<(), AcppError> {
+    fn wait_ready(&self, within: Duration, check: &dyn Fn() -> Result<(), AcppError>) -> Result<(), AcppError> {
         let deadline = Instant::now() + within;
         loop {
+            check()?;
             self.check_alive()?;
             let probe = self.http.get(format!("{}/health", self.base)).timeout(Duration::from_secs(2)).send();
             if probe.is_ok_and(|r| r.status().is_success()) {
                 return Ok(());
             }
             if Instant::now() >= deadline {
-                return Err(AcppError::NotReady { secs: within.as_secs(), log: log_tail(&self.config.tail_path()) });
+                return Err(AcppError::NotReady { secs: within.as_secs(), log: log_tail(&self.tail_path) });
             }
             std::thread::sleep(Duration::from_millis(200));
         }
@@ -129,7 +166,7 @@ impl Server {
     pub fn check_alive(&self) -> Result<(), AcppError> {
         match self.child.lock().unwrap_or_else(|e| e.into_inner()).try_wait() {
             Ok(None) => Ok(()),
-            Ok(Some(status)) => Err(AcppError::Exited { code: status.code(), log: log_tail(&self.config.tail_path()) }),
+            Ok(Some(status)) => Err(AcppError::Exited { code: status.code(), log: log_tail(&self.tail_path) }),
             Err(e) => Err(AcppError::Io(format!("audiocpp_server: {e}"))),
         }
     }
@@ -138,8 +175,13 @@ impl Server {
         self.check_alive().is_ok()
     }
 
+    pub(crate) fn registry_alive(&self) -> Result<bool, AcppError> {
+        let mut child = self.child.try_lock().map_err(|_| AcppError::Busy)?;
+        child.try_wait().map(|status| status.is_none()).map_err(|e| AcppError::Io(format!("audiocpp_server: {e}")))
+    }
+
     pub fn pid(&self) -> u32 {
-        self.child.lock().unwrap_or_else(|e| e.into_inner()).id()
+        self.pid
     }
 
     pub fn config(&self) -> &ServerConfig {

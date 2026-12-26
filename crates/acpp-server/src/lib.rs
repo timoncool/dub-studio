@@ -27,12 +27,16 @@ pub use diar::SpeakerTurn;
 pub use duplex::{LiveSpeech, LiveSpeechEvent, LiveSpeechRequest};
 pub use live::{LiveAsr, LiveHeard};
 pub use process::Server;
-pub use registry::{Servers, SERVERS};
+pub use registry::{DeviceIntent, DeviceKey, Servers, SERVERS};
 pub use speech::{Flow, Speech, SpeechDone, SpeechRequest, VoiceRef};
 
 /// What went wrong talking to the server; each says enough to show it to a user as it is.
-#[derive(Debug, thiserror::Error)]
+#[derive(Clone, Debug, thiserror::Error)]
 pub enum AcppError {
+    #[error("audiocpp_server device is busy")]
+    Busy,
+    #[error("audiocpp_server is starting")]
+    Starting,
     #[error("audiocpp_server {exe} did not start: {error}")]
     Spawn { exe: String, error: String },
     #[error("audiocpp_server did not answer within {secs} s; its log ends with: {log}")]
@@ -59,6 +63,8 @@ impl AcppError {
     /// A stable code for the error (logs, telemetry, the studio's mapping to its own messages).
     pub fn code(&self) -> &'static str {
         match self {
+            AcppError::Busy => "acpp_busy",
+            AcppError::Starting => "acpp_starting",
             AcppError::Spawn { .. } => "acpp_spawn",
             AcppError::NotReady { .. } => "acpp_not_ready",
             AcppError::Exited { .. } => "acpp_exited",

@@ -6,6 +6,8 @@ use std::io::Read;
 use std::process::{Command, Output, Stdio};
 use std::sync::OnceLock;
 
+pub mod target;
+
 /// Хук учёта: `alive=true` — процесс запущен, `false` — завершён и дождан.
 pub type ChildHook = fn(pid: u32, alive: bool);
 
