@@ -7,6 +7,8 @@ use std::ffi::{c_char, c_int, CStr, CString};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+mod release_abi;
+
 #[cfg(windows)]
 pub const LIBRARY: &str = "transcribe.dll";
 #[cfg(target_os = "macos")]
@@ -442,18 +444,6 @@ struct StreamText {
     raw_tentative_start_bytes: u64,
 }
 
-const ABI_MODEL_LOAD_PARAMS: c_int = 0;
-const ABI_RUN_PARAMS: c_int = 2;
-const ABI_STREAM_PARAMS: c_int = 3;
-const ABI_CAPABILITIES: c_int = 4;
-const ABI_WORD: c_int = 7;
-const ABI_STREAM_UPDATE: c_int = 9;
-const ABI_STREAM_TEXT: c_int = 10;
-const ABI_SESSION_LIMITS: c_int = 11;
-const ABI_LANGID_PARAMS: c_int = 21;
-const ABI_LANGID_RESULT: c_int = 22;
-const ABI_LANGID_CANDIDATE: c_int = 23;
-const ABI_VAD_RESULT: c_int = 27;
 const TIMESTAMPS_WORD: c_int = 3;
 const BACKEND_CPU: c_int = 1;
 
@@ -547,6 +537,69 @@ fn with_cause(e: &libloading::Error) -> String {
     }
 }
 
+macro_rules! api_symbols {
+    ($($field:ident: $name:literal,)+) => {
+        impl Api {
+            const SYMBOLS: &'static [&'static str] = &[$($name),+];
+
+            unsafe fn resolve(lib: &Library) -> Result<Self, String> {
+                Ok(Self {
+                    $($field: *unsafe { lib.get(concat!($name, "\0").as_bytes()) }
+                        .map_err(|e| format!("transcribe.cpp {}: {e}", $name))?,)+
+                })
+            }
+        }
+    };
+}
+
+api_symbols! {
+    status_string: "transcribe_status_string",
+    abi_size: "transcribe_abi_struct_size",
+    load: "transcribe_model_load_file",
+    load_params_init: "transcribe_model_load_params_init",
+    model_free: "transcribe_model_free",
+    session_init: "transcribe_session_init",
+    session_free: "transcribe_session_free",
+    run_params_init: "transcribe_run_params_init",
+    run: "transcribe_run",
+    n_words: "transcribe_n_words",
+    word_init: "transcribe_word_init",
+    get_word: "transcribe_get_word",
+    limits_init: "transcribe_session_limits_init",
+    get_limits: "transcribe_session_get_limits",
+    caps_init: "transcribe_capabilities_init",
+    get_caps: "transcribe_model_get_capabilities",
+    run_batch: "transcribe_run_batch",
+    batch_status: "transcribe_batch_status",
+    batch_n_words: "transcribe_batch_n_words",
+    batch_get_word: "transcribe_batch_get_word",
+    stream_params_init: "transcribe_stream_params_init",
+    stream_update_init: "transcribe_stream_update_init",
+    stream_text_init: "transcribe_stream_text_init",
+    stream_begin: "transcribe_stream_begin",
+    stream_feed: "transcribe_stream_feed",
+    stream_finalize: "transcribe_stream_finalize",
+    stream_get_text: "transcribe_stream_get_text",
+    stream_reset: "transcribe_stream_reset",
+    vad_session_init: "transcribe_vad_session_init",
+    vad_session_free: "transcribe_vad_session_free",
+    vad_stream_feed: "transcribe_vad_stream_feed",
+    vad_stream_flush: "transcribe_vad_stream_flush",
+    vad_stream_reset: "transcribe_vad_stream_reset",
+    vad_result_init: "transcribe_vad_result_init",
+    vad_get_result: "transcribe_vad_get_result",
+    vad_probs: "transcribe_vad_probs",
+    langid_session_init: "transcribe_langid_session_init",
+    langid_session_free: "transcribe_langid_session_free",
+    langid_params_init: "transcribe_langid_params_init",
+    langid_run: "transcribe_langid_run",
+    langid_result_init: "transcribe_langid_result_init",
+    langid_get_result: "transcribe_langid_get_result",
+    langid_candidate_init: "transcribe_langid_candidate_init",
+    langid_get_candidate: "transcribe_langid_get_candidate",
+    langid_label_index: "transcribe_langid_label_index",
+}
+
 fn library(dir: &Path) -> Result<Api, String> {
     let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((_, _, api)) = loaded.iter().find(|(d, _, _)| d == dir) {
@@ -557,97 +610,20 @@ fn library(dir: &Path) -> Result<Api, String> {
         return Err(format!("transcribe.cpp: the engine is not installed: {}", path.display()));
     }
     let lib = open(&path)?;
-    let api = unsafe {
-        macro_rules! sym {
-            ($name:literal) => {
-                *lib.get(concat!($name, "\0").as_bytes()).map_err(|e| format!("transcribe.cpp {}: {e}", $name))?
-            };
-        }
-        Api {
-            status_string: sym!("transcribe_status_string"),
-            abi_size: sym!("transcribe_abi_struct_size"),
-            load: sym!("transcribe_model_load_file"),
-            load_params_init: sym!("transcribe_model_load_params_init"),
-            model_free: sym!("transcribe_model_free"),
-            session_init: sym!("transcribe_session_init"),
-            session_free: sym!("transcribe_session_free"),
-            run_params_init: sym!("transcribe_run_params_init"),
-            run: sym!("transcribe_run"),
-            n_words: sym!("transcribe_n_words"),
-            word_init: sym!("transcribe_word_init"),
-            get_word: sym!("transcribe_get_word"),
-            limits_init: sym!("transcribe_session_limits_init"),
-            get_limits: sym!("transcribe_session_get_limits"),
-            caps_init: sym!("transcribe_capabilities_init"),
-            get_caps: sym!("transcribe_model_get_capabilities"),
-            run_batch: sym!("transcribe_run_batch"),
-            batch_status: sym!("transcribe_batch_status"),
-            batch_n_words: sym!("transcribe_batch_n_words"),
-            batch_get_word: sym!("transcribe_batch_get_word"),
-            stream_params_init: sym!("transcribe_stream_params_init"),
-            stream_update_init: sym!("transcribe_stream_update_init"),
-            stream_text_init: sym!("transcribe_stream_text_init"),
-            stream_begin: sym!("transcribe_stream_begin"),
-            stream_feed: sym!("transcribe_stream_feed"),
-            stream_finalize: sym!("transcribe_stream_finalize"),
-            stream_get_text: sym!("transcribe_stream_get_text"),
-            stream_reset: sym!("transcribe_stream_reset"),
-            vad_session_init: sym!("transcribe_vad_session_init"),
-            vad_session_free: sym!("transcribe_vad_session_free"),
-            vad_stream_feed: sym!("transcribe_vad_stream_feed"),
-            vad_stream_flush: sym!("transcribe_vad_stream_flush"),
-            vad_stream_reset: sym!("transcribe_vad_stream_reset"),
-            vad_result_init: sym!("transcribe_vad_result_init"),
-            vad_get_result: sym!("transcribe_vad_get_result"),
-            vad_probs: sym!("transcribe_vad_probs"),
-            langid_session_init: sym!("transcribe_langid_session_init"),
-            langid_session_free: sym!("transcribe_langid_session_free"),
-            langid_params_init: sym!("transcribe_langid_params_init"),
-            langid_run: sym!("transcribe_langid_run"),
-            langid_result_init: sym!("transcribe_langid_result_init"),
-            langid_get_result: sym!("transcribe_langid_get_result"),
-            langid_candidate_init: sym!("transcribe_langid_candidate_init"),
-            langid_get_candidate: sym!("transcribe_langid_get_candidate"),
-            langid_label_index: sym!("transcribe_langid_label_index"),
-        }
-    };
-    // структуры разложены здесь вручную: библиотеку другой раскладки отвергаем до первого вызова, что их заполняет
-    for (which, ours, name) in [
-        (ABI_RUN_PARAMS, std::mem::size_of::<RunParams>(), "run params"),
-        (ABI_WORD, std::mem::size_of::<RawWord>(), "word"),
-        (ABI_SESSION_LIMITS, std::mem::size_of::<Limits>(), "session limits"),
-        (ABI_STREAM_PARAMS, std::mem::size_of::<StreamParams>(), "stream params"),
-        (ABI_STREAM_UPDATE, std::mem::size_of::<StreamUpdate>(), "stream update"),
-        (ABI_STREAM_TEXT, std::mem::size_of::<StreamText>(), "stream text"),
-        (ABI_VAD_RESULT, std::mem::size_of::<VadResult>(), "vad result"),
-        (ABI_LANGID_PARAMS, std::mem::size_of::<LangIdParams>(), "langid params"),
-        (ABI_LANGID_RESULT, std::mem::size_of::<LangIdResult>(), "langid result"),
-        (ABI_LANGID_CANDIDATE, std::mem::size_of::<LangIdCandidate>(), "langid candidate"),
-    ] {
-        let theirs = unsafe { (api.abi_size)(which) };
-        if theirs != ours {
-            return Err(format!("transcribe.cpp {}: its {name} struct is {theirs} bytes, ours {ours}", path.display()));
-        }
-    }
-    // the load params grow at their end (`no_mmap` came after engine-0.1.0): the library stamps its own size, and only the
-    // backend and the device before it are set here
-    let load = unsafe { (api.abi_size)(ABI_MODEL_LOAD_PARAMS) };
-    if load < std::mem::offset_of!(LoadParams, no_mmap) || load > std::mem::size_of::<LoadParams>() {
-        return Err(format!("transcribe.cpp {}: its model load params struct is {load} bytes, ours {}", path.display(), std::mem::size_of::<LoadParams>()));
-    }
-    let caps = unsafe { (api.abi_size)(ABI_CAPABILITIES) };
-    if caps < std::mem::size_of::<Capabilities>() || caps > std::mem::size_of::<CapsBuffer>() {
-        return Err(format!("transcribe.cpp {}: its capabilities struct is {caps} bytes, we read {}..{}", path.display(), std::mem::size_of::<Capabilities>(), std::mem::size_of::<CapsBuffer>()));
-    }
+    let api = unsafe { Api::resolve(&lib) }?;
     // a module build (GGML_BACKEND_DL) registers, from beside the library, the CPU variant this processor scores highest and
     // the device's backend; the Mac's build has its backends compiled in and no such step
-    let init = unsafe { lib.get::<unsafe extern "C" fn() -> c_int>(b"transcribe_init_backends_default\0") }.ok().map(|f| *f);
-    if let Some(init) = init {
-        let status = unsafe { init() };
-        if status != 0 {
-            return Err(format!("transcribe.cpp {}: no compute backend: {}", path.display(), text(unsafe { (api.status_string)(status) })));
+    let init_backends = || {
+        let init = unsafe { lib.get::<unsafe extern "C" fn() -> c_int>(b"transcribe_init_backends_default\0") }.ok().map(|f| *f);
+        if let Some(init) = init {
+            let status = unsafe { init() };
+            if status != 0 {
+                return Err(format!("transcribe.cpp {}: no compute backend: {}", path.display(), text(unsafe { (api.status_string)(status) })));
+            }
         }
-    }
+        Ok(())
+    };
+    unsafe { release_abi::legacy(&path, api.abi_size, init_backends) }?;
     loaded.push((dir.to_path_buf(), lib, api));
     Ok(api)
 }
