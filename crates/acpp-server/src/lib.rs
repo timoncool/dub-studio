@@ -10,6 +10,7 @@ mod asr;
 pub mod asset;
 mod config;
 mod diar;
+mod duplex;
 pub mod higgs;
 pub mod language;
 mod live;
@@ -23,6 +24,7 @@ pub use tasks::{task_artifact, task_artifacts, task_audio, TaskArtifact, TaskAud
 pub use asr::{TranscribeRequest, Transcript, TranscriptSpan, TranscriptWord};
 pub use config::{Backend, Mode, ModelEntry, ServerConfig};
 pub use diar::SpeakerTurn;
+pub use duplex::{LiveSpeech, LiveSpeechEvent, LiveSpeechRequest};
 pub use live::{LiveAsr, LiveHeard};
 pub use process::Server;
 pub use registry::{Servers, SERVERS};
