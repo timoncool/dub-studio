@@ -451,7 +451,8 @@ impl ChatClient {
                     last_err = format!("{status}: {text}");
                 }
                 Err(e) => {
-                    unreachable = e.is_connect() || e.is_timeout();
+                    // a connect timeout is a connect error too; a timeout while a reachable server answers is not
+                    unreachable = e.is_connect();
                     last_err = error_chain(&e);
                 }
             }
@@ -703,6 +704,56 @@ mod tests {
         let client = ChatClient::new("http://127.0.0.1:9").unwrap().with_retries(0);
         let err = client.send(&json!({})).unwrap_err();
         assert!(matches!(&err, LlmError::Unreachable { host, .. } if host == "127.0.0.1:9"), "{err:?}");
+    }
+
+    #[test]
+    fn a_slow_reachable_server_is_not_unreachable() {
+        use std::io::{BufRead, BufReader, ErrorKind, Read};
+        use std::net::TcpListener;
+        use std::time::Instant;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let mut client = ChatClient::new(format!("http://{}", listener.local_addr().unwrap())).unwrap().with_retries(0);
+        client.http = reqwest::blocking::Client::builder().no_proxy().timeout(Duration::from_secs(1)).build().unwrap();
+
+        let error = std::thread::scope(|scope| {
+            let request = scope.spawn(|| client.chat(&[Message::user_text("ping")], &Sampling::new(0.2, 0.95, 50)));
+            let deadline = Instant::now() + Duration::from_secs(3);
+            let stream = loop {
+                match listener.accept() {
+                    Ok((stream, _)) => break stream,
+                    Err(e) if e.kind() == ErrorKind::WouldBlock => {
+                        assert!(Instant::now() < deadline, "no connection from the client");
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(e) => panic!("accept: {e}"),
+                }
+            };
+            stream.set_nonblocking(false).unwrap();
+            stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            let mut reader = BufReader::new(stream);
+            let mut headers = String::new();
+            while !headers.ends_with("\r\n\r\n") {
+                assert_ne!(reader.read_line(&mut headers).unwrap(), 0, "incomplete request headers");
+            }
+            assert!(headers.starts_with("POST /v1/chat/completions "), "{headers}");
+            let length = headers.lines().find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.eq_ignore_ascii_case("content-length").then(|| value.trim().parse::<usize>().unwrap())
+            }).expect("request content length");
+            let mut body = vec![0; length];
+            reader.read_exact(&mut body).unwrap();
+            assert_eq!(serde_json::from_slice::<Value>(&body).unwrap()["messages"][0]["content"], "ping");
+            assert!(!request.is_finished(), "the client must still be waiting for response headers");
+
+            // Keep the accepted socket open without replying until the client times out.
+            let error = request.join().unwrap().unwrap_err();
+            drop(reader);
+            error
+        });
+        assert!(matches!(&error, LlmError::Api(_)), "{error:?}");
+        assert_eq!(error.code(), "llm_api");
     }
 
 
