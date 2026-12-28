@@ -13,13 +13,26 @@ mod release_abi {
     // Only the strict binding may use the layouts that occupy legacy padding.
     pub mod metadata {
         include!("metadata.rs");
+
+        pub mod asr_options {
+            include!("asr_options.rs");
+        }
     }
 }
 pub use release_abi::metadata;
+pub use metadata::asr_options;
+use asr_options::{Binding, StreamBinding};
 mod release_probe {
     include!("release_probe.rs");
 
     pub(super) fn current(engine: &super::metadata::EngineRef<'_>) -> Result<super::metadata::Api, String> {
+        verified(engine, |lib, probe| unsafe { super::metadata::Api::resolve(lib, probe) })
+    }
+
+    pub(super) fn verified<T>(
+        engine: &super::metadata::EngineRef<'_>,
+        resolve: impl FnOnce(&Library, &ReleaseProbe) -> Result<T, String>,
+    ) -> Result<T, String> {
         let row = select(RELEASES, std::env::consts::OS, std::env::consts::ARCH, engine.build, engine.expected_sha)?;
         let request = Request::Probe(row);
         let probe = probe_release(engine.engine_dir, engine.build, engine.expected_sha)?;
@@ -27,7 +40,7 @@ mod release_probe {
         let key = snapshot(engine.engine_dir, request, LIBRARY)?;
         let entry = cache.iter().find(|entry| entry.key == key && entry.probe.as_ref() == Some(&probe))
             .ok_or("transcribe.cpp: verified package changed")?;
-        unsafe { super::metadata::Api::resolve(&entry._library, &probe) }
+        resolve(&entry._library, &probe)
     }
 }
 pub use release_probe::{probe_release, ReleaseProbe};
@@ -655,20 +668,23 @@ fn language_of(languages: &[String], lang: &str) -> Result<Option<String>, Strin
 
 /// Модель на видеокарте и её сессия; освобождаются при drop.
 pub struct TcppAsr {
+    binding: Binding,
+    streaming: bool,
+}
+
+struct LegacyAsr {
     api: Api,
     model: *mut RawModel,
     session: *mut RawSession,
     languages: Vec<String>,
     /// Самый длинный звук за один прогон, с; 0 — без предела (длинное семейство режет само).
     max_secs: f64,
-    /// На модели идёт поток (`TcppStream`): прогоны до его конца отвечают «занято», как в официальных привязках.
-    streaming: bool,
 }
 
 // Один прогон на сессию за раз держит вызывающий (через &mut или Mutex).
 unsafe impl Send for TcppAsr {}
 
-impl Drop for TcppAsr {
+impl Drop for LegacyAsr {
     fn drop(&mut self) {
         unsafe {
             (self.api.session_free)(self.session);
@@ -715,7 +731,8 @@ impl TcppAsr {
             (api.limits_init)(&mut limits);
             if (api.get_limits)(session, &mut limits) == 0 { limits.effective_max_audio_ms.max(0) as f64 / 1000.0 } else { 0.0 }
         };
-        Ok(TcppAsr { api, model: raw, session, languages, max_secs, streaming: false })
+        let legacy = LegacyAsr { api, model: raw, session, languages, max_secs };
+        Ok(TcppAsr { binding: Binding::Legacy(legacy), streaming: false })
     }
 
     fn busy(&self) -> Result<(), String> {
@@ -725,6 +742,13 @@ impl TcppAsr {
         Ok(())
     }
 
+    #[cfg(test)]
+    fn language(&self, lang: &str) -> Result<Option<CString>, String> {
+        self.legacy()?.language(lang)
+    }
+}
+
+impl LegacyAsr {
     /// Имя `lang` у самой модели: «ru» — это «ru-RU» у модели, что пишет языки с регионом. «auto» и пустой язык
     /// модели не называются: модели с языками-регионами (Nemotron) строку «auto» не принимают.
     fn language(&self, lang: &str) -> Result<Option<CString>, String> {
@@ -732,8 +756,7 @@ impl TcppAsr {
     }
 
     /// Слова 16 кГц моно со временем от его начала, с.
-    pub fn words(&mut self, pcm: &[f32], lang: &str) -> Result<Vec<Word>, String> {
-        self.busy()?;
+    fn words(&mut self, pcm: &[f32], lang: &str) -> Result<Vec<Word>, String> {
         let language = self.language(lang)?;
         let window = if self.max_secs > 0.0 { (self.max_secs * 16_000.0) as usize } else { pcm.len() }.max(16_000);
         let mut out = Vec::new();
@@ -765,7 +788,7 @@ impl TcppAsr {
     }
 }
 
-impl TcppAsr {
+impl LegacyAsr {
     fn run_params(&self, language: &Option<CString>) -> RunParams {
         let mut p = std::mem::MaybeUninit::<RunParams>::zeroed();
         unsafe {
@@ -779,8 +802,7 @@ impl TcppAsr {
 
     /// Слова нескольких коротких отрывков 16 кГц моно одним пакетным прогоном; ошибка отрывка — в его элементе.
     /// Отрывок длиннее того, что модель берёт за раз, идёт сам по себе через `words`.
-    pub fn words_batch(&mut self, pieces: &[&[f32]], lang: &str) -> Result<Vec<Result<Vec<Word>, String>>, String> {
-        self.busy()?;
+    fn words_batch(&mut self, pieces: &[&[f32]], lang: &str) -> Result<Vec<Result<Vec<Word>, String>>, String> {
         let language = self.language(lang)?;
         let limit = if self.max_secs > 0.0 { (self.max_secs * 16_000.0) as usize } else { usize::MAX };
         let mut out: Vec<Option<Result<Vec<Word>, String>>> = (0..pieces.len()).map(|_| None).collect();
@@ -828,6 +850,10 @@ impl TcppAsr {
 /// Распознавание по ходу речи: своя сессия на загруженной модели; вычисления идут под тем же замком, что и
 /// прогоны модели (transcribe.cpp не считает две сессии одной модели одновременно).
 pub struct TcppStream {
+    binding: StreamBinding,
+}
+
+struct LegacyStream {
     asr: Arc<Mutex<TcppAsr>>,
     api: Api,
     session: *mut RawSession,
@@ -837,7 +863,7 @@ pub struct TcppStream {
 
 unsafe impl Send for TcppStream {}
 
-impl Drop for TcppStream {
+impl Drop for LegacyStream {
     fn drop(&mut self) {
         let mut asr = self.asr.lock().unwrap_or_else(|e| e.into_inner());
         if self.open {
@@ -853,17 +879,21 @@ impl TcppStream {
         let asr = shared(engine_dir, model)?;
         let (api, session, language) = {
             let guard = asr.lock().unwrap_or_else(|e| e.into_inner());
-            let language = guard.language(lang)?;
+            let legacy = guard.legacy()?;
+            let language = legacy.language(lang)?;
             let mut session: *mut RawSession = std::ptr::null_mut();
-            let s = unsafe { (guard.api.session_init)(guard.model, std::ptr::null(), &mut session) };
+            let s = unsafe { (legacy.api.session_init)(legacy.model, std::ptr::null(), &mut session) };
             if s != 0 || session.is_null() {
-                return Err(engine_err(format!("transcribe.cpp stream: {}", text(unsafe { (guard.api.status_string)(s) }))));
+                return Err(engine_err(format!("transcribe.cpp stream: {}", text(unsafe { (legacy.api.status_string)(s) }))));
             }
-            (guard.api, session, language)
+            (legacy.api, session, language)
         };
-        Ok(TcppStream { asr, api, session, language, open: false })
+        let stream = LegacyStream { asr, api, session, language, open: false };
+        Ok(TcppStream { binding: StreamBinding::Legacy(stream) })
     }
+}
 
+impl LegacyStream {
     fn check(&self, s: c_int) -> Result<(), String> {
         if s == 0 {
             Ok(())
@@ -892,6 +922,9 @@ impl TcppStream {
     pub fn feed(&mut self, pcm: &[f32]) -> Result<String, String> {
         let asr = self.asr.clone();
         let mut guard = asr.lock().unwrap_or_else(|e| e.into_inner());
+        if !self.open {
+            guard.busy()?;
+        }
         let said = self.feed_locked(&mut guard, pcm);
         if said.is_err() {
             self.abandon(&mut guard);
@@ -901,7 +934,6 @@ impl TcppStream {
 
     fn feed_locked(&mut self, asr: &mut TcppAsr, pcm: &[f32]) -> Result<String, String> {
         if !self.open {
-            asr.busy()?;
             let mut rp = std::mem::MaybeUninit::<RunParams>::zeroed();
             let mut sp = std::mem::MaybeUninit::<StreamParams>::zeroed();
             unsafe {
