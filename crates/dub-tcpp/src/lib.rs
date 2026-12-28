@@ -13,13 +13,25 @@ mod release_abi {
     // Only the strict binding may use the layouts that occupy legacy padding.
     pub mod metadata {
         include!("metadata.rs");
+
+        pub mod turn {
+            include!("turn.rs");
+        }
     }
 }
 pub use release_abi::metadata;
+pub use metadata::turn;
 mod release_probe {
     include!("release_probe.rs");
 
     pub(super) fn current(engine: &super::metadata::EngineRef<'_>) -> Result<super::metadata::Api, String> {
+        with_current(engine, |lib, probe| unsafe { super::metadata::Api::resolve(lib, probe) })
+    }
+
+    pub(super) fn with_current<T>(
+        engine: &super::metadata::EngineRef<'_>,
+        resolve: impl FnOnce(&Library, &ReleaseProbe) -> Result<T, String>,
+    ) -> Result<T, String> {
         let row = select(RELEASES, std::env::consts::OS, std::env::consts::ARCH, engine.build, engine.expected_sha)?;
         let request = Request::Probe(row);
         let probe = probe_release(engine.engine_dir, engine.build, engine.expected_sha)?;
@@ -27,7 +39,7 @@ mod release_probe {
         let key = snapshot(engine.engine_dir, request, LIBRARY)?;
         let entry = cache.iter().find(|entry| entry.key == key && entry.probe.as_ref() == Some(&probe))
             .ok_or("transcribe.cpp: verified package changed")?;
-        unsafe { super::metadata::Api::resolve(&entry._library, &probe) }
+        resolve(&entry._library, &probe)
     }
 }
 pub use release_probe::{probe_release, ReleaseProbe};
