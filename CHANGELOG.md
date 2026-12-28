@@ -4,6 +4,12 @@ What changed, newest first. Dates are release dates; the app is versioned by its
 build. Every change a user can see is written here in the commit that makes it, and the
 release notes on GitHub are taken from the release's section.
 
+## Unreleased
+
+### Added
+
+- **Arabic interface**: Arabic joins the interface languages (Settings → Interface), and the server's own messages (progress, errors, setup) are in Arabic too. The window still lays out left to right.
+
 ## 2026-11-11 — 4.6.0
 
 ### Added

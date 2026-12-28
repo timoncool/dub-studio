@@ -19,7 +19,7 @@ export const ALLOW: Allow = {
  * Values that legitimately equal the English text: brands, units, abbreviations and words that are
  * spelled the same in the language. "*" applies to every language.
  */
-export const SAME_AS_EN: Record<"*" | "ru" | "zh" | "es" | "pt" | "fr", string[]> = {
+export const SAME_AS_EN: Record<"*" | "ru" | "zh" | "es" | "pt" | "fr" | "ar", string[]> = {
   "*": ["app.name", "voices.seconds", "ttsVariant.audio8", "bilingual.pct", "keepOrig.mp4", "keepOrig.mkv", "casting.gender.unknown", "asrVariant.int8", "asrVariant.fp32", "asrVariant.ultra", "asrVariant.ultraInt8", "ttsVariant.drama3", "ttsVariant.qwen", "ttsVariant.qwenQ8", "ttsVariant.supertonic", "jobs.atStage", "downloads.speed", "providers.localGemma", "providers.serverUrlPlaceholder", "url.qHeight", "url.tool.version", "journal.line", "journal.quoted"],
   ru: [],
   zh: ["units.gb", "units.mb", "units.kb", "units.b"],
@@ -44,4 +44,5 @@ export const SAME_AS_EN: Record<"*" | "ru" | "zh" | "es" | "pt" | "fr", string[]
     "trStyle.normal", "casting.contentAuto", "units.watt", "proxy.title", "proxy.services", "secrets.proxyTitle", "bridge.agent",
     "takes.dur", "glossary.auto", "providers.agent", "journal.kind.casting", "journal.kind.proxy",
   ],
+  ar: ["google.error", "google.provider_openrouter"],
 };

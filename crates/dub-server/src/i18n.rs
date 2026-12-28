@@ -1,6 +1,6 @@
 //! The server's words in the language the window shows. Every message a person reads - progress, an
 //! error, a setup status - is a key of the Fluent catalogues in `locales/<lang>/server.ftl`, looked up
-//! in the language the window last reported, so the six interface languages read the server too.
+//! in the language the window last reported, so the seven interface languages read the server too.
 
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -18,7 +18,7 @@ static_loader! {
 }
 
 /// The interface languages; the window reports one of these.
-pub const LANGUAGES: [&str; 6] = ["en", "ru", "es", "fr", "pt", "zh"];
+pub const LANGUAGES: [&str; 7] = ["en", "ru", "es", "fr", "pt", "zh", "ar"];
 
 static CURRENT: RwLock<Option<LanguageIdentifier>> = RwLock::new(None);
 

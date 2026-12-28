@@ -3310,7 +3310,7 @@ mod tests {
 
     #[test]
     fn the_window_has_words_for_every_journaled_change() {
-        for lang in ["en", "ru", "es", "fr", "pt", "zh"] {
+        for lang in ["en", "ru", "es", "fr", "pt", "zh", "ar"] {
             let path = format!("{}/../../frontend/src/locales/{lang}.json", env!("CARGO_MANIFEST_DIR"));
             let words: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             for (tool, verb, kind) in JOURNAL {

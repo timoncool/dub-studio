@@ -49,6 +49,12 @@ body {
   font-feature-settings: "ss01", "cv01";
   -webkit-font-smoothing: antialiased;
 }
+/* Arabic UI: the layout stays left to right, but each text run picks its own direction, so a sentence mixing
+   Arabic and Latin (file names, timecodes, brand names) reads in the right order. Base layer: utilities still win. */
+@layer base {
+  html:lang(ar) body { text-align: left; }
+  html:lang(ar) :is(p, h1, h2, h3, h4, li, label, button, span, div, small, td, option) { unicode-bidi: plaintext; }
+}
 * { box-sizing: border-box; }
 ::selection { background: color-mix(in oklab, var(--color-accent) 35%, transparent); color: var(--color-text); }
 
