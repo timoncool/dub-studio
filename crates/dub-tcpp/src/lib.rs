@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 mod release_abi;
+mod release_probe;
+pub use release_probe::{probe_release, ReleaseProbe};
 
 #[cfg(windows)]
 pub const LIBRARY: &str = "transcribe.dll";
@@ -455,7 +457,6 @@ enum RawLangId {}
 #[derive(Clone, Copy)]
 struct Api {
     status_string: unsafe extern "C" fn(c_int) -> *const c_char,
-    abi_size: unsafe extern "C" fn(c_int) -> usize,
     load: unsafe extern "C" fn(*const c_char, *const LoadParams, *mut *mut RawModel) -> c_int,
     load_params_init: unsafe extern "C" fn(*mut LoadParams),
     model_free: unsafe extern "C" fn(*mut RawModel),
@@ -504,10 +505,6 @@ struct Api {
 /// Куда читается структура возможностей движка: с запасом на её рост, первые поля читает `Capabilities`.
 type CapsBuffer = [u64; 64];
 
-/// Каждая сборка грузится один раз на процесс и не выгружается (статический инициализатор ggml второй загрузки той же
-/// библиотеки не переживает); смена сборки в настройках берёт другую, уже загруженную или новую.
-static LOADED: Mutex<Vec<(PathBuf, Library, Api)>> = Mutex::new(Vec::new());
-
 /// Opens the engine library so that its own folder is searched for the libraries it needs (cuBLAS lies beside the CUDA
 /// build): plain `LoadLibraryExW(path, 0, 0)` searches the program's folder and PATH, not the library's.
 fn open(path: &Path) -> Result<Library, String> {
@@ -540,7 +537,7 @@ fn with_cause(e: &libloading::Error) -> String {
 macro_rules! api_symbols {
     ($($field:ident: $name:literal,)+) => {
         impl Api {
-            const SYMBOLS: &'static [&'static str] = &[$($name),+];
+            const SYMBOLS: &'static [&'static str] = &["transcribe_abi_struct_size", $($name),+];
 
             unsafe fn resolve(lib: &Library) -> Result<Self, String> {
                 Ok(Self {
@@ -554,7 +551,6 @@ macro_rules! api_symbols {
 
 api_symbols! {
     status_string: "transcribe_status_string",
-    abi_size: "transcribe_abi_struct_size",
     load: "transcribe_model_load_file",
     load_params_init: "transcribe_model_load_params_init",
     model_free: "transcribe_model_free",
@@ -600,33 +596,7 @@ api_symbols! {
     langid_label_index: "transcribe_langid_label_index",
 }
 
-fn library(dir: &Path) -> Result<Api, String> {
-    let mut loaded = LOADED.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, _, api)) = loaded.iter().find(|(d, _, _)| d == dir) {
-        return Ok(*api);
-    }
-    let path = dir.join(LIBRARY);
-    if !path.is_file() {
-        return Err(format!("transcribe.cpp: the engine is not installed: {}", path.display()));
-    }
-    let lib = open(&path)?;
-    let api = unsafe { Api::resolve(&lib) }?;
-    // a module build (GGML_BACKEND_DL) registers, from beside the library, the CPU variant this processor scores highest and
-    // the device's backend; the Mac's build has its backends compiled in and no such step
-    let init_backends = || {
-        let init = unsafe { lib.get::<unsafe extern "C" fn() -> c_int>(b"transcribe_init_backends_default\0") }.ok().map(|f| *f);
-        if let Some(init) = init {
-            let status = unsafe { init() };
-            if status != 0 {
-                return Err(format!("transcribe.cpp {}: no compute backend: {}", path.display(), text(unsafe { (api.status_string)(status) })));
-            }
-        }
-        Ok(())
-    };
-    unsafe { release_abi::legacy(&path, api.abi_size, init_backends) }?;
-    loaded.push((dir.to_path_buf(), lib, api));
-    Ok(api)
-}
+use release_probe::library;
 
 fn text(p: *const c_char) -> String {
     if p.is_null() {
@@ -1139,6 +1109,7 @@ static SHARED: Mutex<Option<((PathBuf, PathBuf), Arc<Mutex<TcppAsr>>)>> = Mutex:
 
 /// Модель `model` сборки `engine_dir` из кэша процесса; другая модель или сборка в кэше выгружается.
 pub fn shared(engine_dir: &Path, model: &Path) -> Result<Arc<Mutex<TcppAsr>>, String> {
+    library(engine_dir)?;
     let key = (engine_dir.to_path_buf(), model.to_path_buf());
     let mut slot = SHARED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((k, asr)) = slot.as_ref() {

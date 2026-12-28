@@ -20,8 +20,8 @@ const ABI_LANGID_RESULT: c_int = 22;
 const ABI_LANGID_CANDIDATE: c_int = 23;
 const ABI_VAD_RESULT: c_int = 27;
 
-type Measure = unsafe extern "C" fn(c_int) -> usize;
-type ReadString = unsafe extern "C" fn() -> *const c_char;
+pub(crate) type Measure = unsafe extern "C" fn(c_int) -> usize;
+pub(crate) type ReadString = unsafe extern "C" fn() -> *const c_char;
 
 /// `size` must be the loaded library's transcribe_abi_struct_size and remain callable throughout.
 pub(super) unsafe fn legacy(
@@ -60,10 +60,10 @@ pub(super) unsafe fn legacy(
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Layout {
-    size: usize,
-    align: usize,
-    fields: &'static [(&'static str, usize)],
+pub(crate) struct Layout {
+    pub(crate) size: usize,
+    pub(crate) align: usize,
+    pub(crate) fields: &'static [(&'static str, usize)],
 }
 
 macro_rules! layout {
@@ -249,41 +249,46 @@ const NEMOTRON3_SYMBOLS: &[&str] = &[
 ];
 
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
-struct Profile {
-    device: bool,
-    turn: bool,
-    diarize: bool,
-    nemotron3: bool,
+pub(crate) struct Profile {
+    pub(crate) device: bool,
+    pub(crate) turn: bool,
+    pub(crate) diarize: bool,
+    pub(crate) nemotron3: bool,
 }
 
-struct Contract {
-    source: String,
-    version: String,
-    build: Build,
-    required: Profile,
-    layouts: BTreeMap<c_int, Layout>,
+pub(crate) struct Contract {
+    pub(crate) source: String,
+    pub(crate) version: String,
+    pub(crate) build: Build,
+    pub(crate) required: Profile,
+    pub(crate) layouts: BTreeMap<c_int, Layout>,
     // ID 12 describes only transcribe_ext. The typed extension has no runtime ABI ID.
-    nemotron3_ext: Option<Layout>,
+    pub(crate) nemotron3_ext: Option<Layout>,
 }
 
-struct Package {
-    source: String,
-    build: Build,
+pub(crate) struct Package {
+    pub(crate) source: String,
+    pub(crate) build: Build,
 }
 
-struct Observations {
-    version: ReadString,
-    commit: ReadString,
-    size: Measure,
-    align: Measure,
-    exports: BTreeSet<String>,
+pub(crate) struct Observations {
+    pub(crate) version: ReadString,
+    pub(crate) commit: ReadString,
+    pub(crate) size: Measure,
+    pub(crate) align: Measure,
+    pub(crate) exports: BTreeSet<String>,
 }
 
-fn full_sha(value: &str) -> bool {
+pub(super) fn exports(mut present: impl FnMut(&str) -> bool) -> BTreeSet<String> {
+    [Api::SYMBOLS, METADATA_SYMBOLS, DEVICE_SYMBOLS, TURN_SYMBOLS, DIARIZE_SYMBOLS, NEMOTRON3_SYMBOLS]
+        .into_iter().flatten().copied().filter(|name| present(name)).map(str::to_owned).collect()
+}
+
+pub(crate) fn full_sha(value: &str) -> bool {
     value.len() == 40 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-unsafe fn borrowed_string(name: &str, read: ReadString) -> Result<String, String> {
+pub(crate) unsafe fn borrowed_string(name: &str, read: ReadString) -> Result<String, String> {
     let ptr = unsafe { read() };
     if ptr.is_null() {
         return Err(format!("transcribe.cpp: null {name}"));
@@ -298,8 +303,7 @@ unsafe fn borrowed_string(name: &str, read: ReadString) -> Result<String, String
 
 /// The four metadata functions must be callable for this library; non-null strings must be
 /// borrowed NUL-terminated storage. The profile proves ABI coverage only, not model support.
-#[cfg_attr(not(test), allow(dead_code, reason = "No strict release selected for loading"))]
-unsafe fn strict(
+pub(crate) unsafe fn strict(
     contract: &Contract,
     package: &Package,
     observed: &Observations,
@@ -374,10 +378,10 @@ unsafe fn strict(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    unsafe extern "C" fn old_size<const OVERRIDE: c_int, const VALUE: usize>(id: c_int) -> usize {
+    pub(crate) unsafe extern "C" fn old_size<const OVERRIDE: c_int, const VALUE: usize>(id: c_int) -> usize {
         match id {
             _ if id == OVERRIDE => VALUE,
             0 => offset_of!(LoadParams, no_mmap),
@@ -528,18 +532,18 @@ mod tests {
         if unsafe { runtime_size(id) } == 0 { 0 } else { 8 }
     }
 
-    const SOURCE: &str = "739b7c9c9c8d18ab208f29a9bc7bb637b612b77a";
+    pub(crate) const SOURCE: &str = "739b7c9c9c8d18ab208f29a9bc7bb637b612b77a";
     unsafe extern "C" fn version() -> *const c_char { c"0.6.0".as_ptr() }
     unsafe extern "C" fn commit() -> *const c_char { c"739b7c9c9c8d".as_ptr() }
 
-    struct Fixture {
-        contract: Contract,
-        package: Package,
-        observed: Observations,
+    pub(crate) struct Fixture {
+        pub(crate) contract: Contract,
+        pub(crate) package: Package,
+        pub(crate) observed: Observations,
     }
 
     impl Fixture {
-        fn base() -> Self {
+        pub(crate) fn base() -> Self {
             let contract = Contract {
                 source: SOURCE.into(),
                 version: "0.6.0".into(),
@@ -559,7 +563,7 @@ mod tests {
             Self { contract, package, observed }
         }
 
-        fn full() -> Self {
+        pub(crate) fn full() -> Self {
             let mut fixture = Self::base();
             fixture.contract.required = Profile { device: true, turn: true, diarize: true, nemotron3: true };
             fixture.contract.layouts.extend(C_GROUPS.iter().copied());
