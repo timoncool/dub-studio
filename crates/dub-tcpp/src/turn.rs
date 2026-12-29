@@ -99,7 +99,7 @@ fn validate_pcm(pcm: &[f32]) -> Result<c_int, String> {
 impl TurnSession {
     pub fn open(engine: &EngineRef<'_>, model: &Path, device: Option<&DeviceKey>) -> Result<Self, String> {
         let model = load_selected(engine, model, device)?;
-        let functions = release_probe::with_current(engine, |lib, probe| {
+        let functions = release_probe::verified(engine, |lib, probe| {
             Api::require_profile(probe)?;
             // A relative path or junction may have changed between the two cache lookups.
             let free = unsafe { lib.get::<unsafe extern "C" fn(*mut crate::RawModel)>(b"transcribe_model_free\0") }
