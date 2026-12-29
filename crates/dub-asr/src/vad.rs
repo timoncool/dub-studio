@@ -6,6 +6,9 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(test)]
+mod device_tests;
+
 pub const SR: usize = 16_000;
 pub const FRAME: usize = 512;
 /// A piece for the recogniser is no longer than this many seconds.
@@ -46,6 +49,10 @@ pub fn missing(models_root: &Path, build: crate::tcpp::Build) -> Vec<String> {
 pub fn probabilities(models_root: &Path, build: crate::tcpp::Build, samples: &[f32]) -> Result<Vec<f32>, String> {
     let model = crate::tcpp::helper_path(models_root, &crate::tcpp::VAD);
     crate::tcpp::vad_probabilities(&crate::tcpp::engine_dir(models_root, build), &model, samples)
+}
+
+pub fn probabilities_selected(models_root: &Path, target: &crate::tcpp::Target, samples: &[f32]) -> Result<Vec<f32>, String> {
+    target.helper(models_root, &crate::tcpp::VAD, samples, dub_tcpp::probe_release, crate::tcpp::vad_probabilities)
 }
 
 /// Spans of speech in seconds by the frames' probabilities (Silero's `get_speech_timestamps` without a length limit:
