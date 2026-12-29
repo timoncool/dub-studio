@@ -25,8 +25,10 @@ struct Change {
 /// own rows here.
 const CHANGES: &[Change] = &[
     Change { what: "higgs-engine", reason: || t!("update-why-audiocpp-server"), replaces: &["models/higgs-engine/audiocpp_engine.dll", "models/higgs-engine/libaudiocpp_engine.so"] },
-    Change { what: "transcribe-engine", reason: || t!("update-why-transcribe-avx2"), replaces: &[] },
-    Change { what: "transcribe-engine-cpu", reason: || t!("update-why-transcribe-avx2"), replaces: &[] },
+    Change { what: "transcribe-engine", reason: || t!("update-why-transcribe-own-ggml"), replaces: &[] },
+    Change { what: "transcribe-engine-cpu", reason: || t!("update-why-transcribe-own-ggml"), replaces: &[] },
+    Change { what: "onnxruntime", reason: || t!("update-why-ort-131"), replaces: &[] },
+    Change { what: "onnxruntime-gpu", reason: || t!("update-why-ort-131"), replaces: &[] },
     Change { what: "qwen3-tts-engine", reason: || t!("update-why-qwen-backends"), replaces: &[] },
     Change { what: "crisperwhisper-turbo", reason: || t!("update-why-crisperwhisper"), replaces: &[] },
     Change { what: "langid", reason: || t!("update-why-langid"), replaces: &[] },
@@ -56,6 +58,22 @@ const CHANGES: &[Change] = &[
 fn change(what: &str) -> Option<&'static Change> {
     CHANGES.iter().find(|c| c.what == what)
 }
+
+/// Why an installed component is updated: the reason of the change it is in this release when it takes the place of a
+/// former release's files that are still on disk, else the reason of its newer build (`NEWER`), else that it is newer.
+fn update_reason(repo_root: &Path, id: &str) -> String {
+    let changed = change(id);
+    if changed.is_some_and(|x| x.replaces.iter().any(|rel| repo_root.join(rel).is_file())) {
+        return changed.map(|x| (x.reason)()).unwrap_or_default();
+    }
+    match NEWER.iter().find(|(what, _)| *what == id) {
+        Some((_, reason)) => reason(),
+        None => changed.map_or_else(|| t!("update-why-newer"), |x| (x.reason)()),
+    }
+}
+
+/// What a newer build of an already installed component brings, for the update screen.
+const NEWER: &[(&str, fn() -> String)] = &[("higgs-engine", || t!("update-why-audiocpp-server-newer"))];
 
 /// A component to download: updated (`from` names the release on disk when the disk tells it) or new.
 #[derive(Clone, Debug, Serialize)]
@@ -155,7 +173,7 @@ pub fn plan(repo_root: &Path, models_root: &Path, version: &str) -> Plan {
             reason,
         };
         match former(repo_root, c) {
-            Some(from) => updated.push(row(from, change(c.id).map_or_else(|| t!("update-why-newer"), |x| (x.reason)()))),
+            Some(from) => updated.push(row(from, update_reason(repo_root, c.id))),
             None if st.requirement == Requirement::Required => added.push(row(None, change(c.id).map_or_else(|| st.purpose.clone(), |x| (x.reason)()))),
             None => {}
         }
@@ -213,8 +231,8 @@ mod tests {
         for c in CHANGES {
             assert!(!(c.reason)().starts_with("update-why-"), "{}: its reason is not in the catalogue", c.what);
             // components a platform or a card leaves out of the manifest: CUDA 12.9 ones on a card that takes no CUDA
-            // 12.9, the CUDA builds on a Mac
-            let elsewhere = ["cuda12-runtime", "bsroformer-engine-cuda12", "transcribe-engine", "transcribe-engine-cuda12", "bsroformer-engine"];
+            // 12.9, the CUDA builds (ONNX Runtime's among them) on a Mac
+            let elsewhere = ["cuda12-runtime", "bsroformer-engine-cuda12", "transcribe-engine", "transcribe-engine-cuda12", "bsroformer-engine", "onnxruntime-gpu"];
             if ids.contains(&c.what) || elsewhere.contains(&c.what) {
                 continue;
             }
@@ -224,6 +242,21 @@ mod tests {
                 std::fs::write(path.join("whisper-faster.exe"), b"x").unwrap();
             }
             assert!(setup::leftovers(root.path(), &models).iter().any(|(what, _)| *what == c.what), "{} is neither a component nor a leftover", c.what);
+        }
+    }
+
+    /// The server over the old Higgs library says it replaces the library; the server over an older server says what the
+    /// newer one brings.
+    #[test]
+    fn a_newer_server_is_told_apart_from_the_library_it_replaced() {
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(update_reason(root.path(), "higgs-engine"), t!("update-why-audiocpp-server-newer"));
+        let library = change("higgs-engine").unwrap().replaces[0];
+        std::fs::create_dir_all(root.path().join(library).parent().unwrap()).unwrap();
+        std::fs::write(root.path().join(library), b"x").unwrap();
+        assert_eq!(update_reason(root.path(), "higgs-engine"), t!("update-why-audiocpp-server"));
+        for (what, reason) in NEWER {
+            assert!(!reason().starts_with("update-why-"), "{what}: its reason is not in the catalogue");
         }
     }
 
