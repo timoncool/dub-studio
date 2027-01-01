@@ -471,6 +471,25 @@ fn save_project_atomic(dir: &Path, proj: &Project) -> Result<(), String> {
     write_project(dir, proj)
 }
 
+/// Проект, который ещё не анализировали и не переводили, получает запрошенный язык перевода до анализа:
+/// список показывает его, пока джоба идёт и если она не дошла до конца.
+fn save_asked_language(dir: &Path, lang: &str) -> Result<(), String> {
+    let _held = project_writes();
+    let path = dir.join("project.json");
+    let text = match std::fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(t!("common-read", path = path.display().to_string(), error = e.to_string())),
+    };
+    let mut proj = Project::from_json(&text).map_err(|e| t!("common-parse", path = path.display().to_string(), error = e.to_string()))?;
+    // анализ пишет src_lang, перевод меняет tgt_text
+    if proj.meta.extra.contains_key("src_lang") || proj.segments.iter().any(|s| s.tgt_text != s.src_text) {
+        return Ok(());
+    }
+    proj.tgt_lang = lang.to_string();
+    write_project(dir, &proj)
+}
+
 /// Держится от чтения project.json до записи обратно: правка одного писателя не теряется между
 /// чтением и записью другого. Не реентерабелен: под ним пишут через write_project, не save_project_atomic.
 pub(crate) fn project_writes() -> std::sync::MutexGuard<'static, ()> {
@@ -2593,6 +2612,7 @@ async fn analyze_enqueue(st: &AppState, pid: &str, args_json: Value,
     let pid_for_result = pid.to_string();
     let job: jobs::JobFn = Box::new(move |progress: jobs::ProgressFn| {
         clean_partials(&paths.work_dir);
+        save_asked_language(&dir_for_save, &args.tgt_lang)?;
         let cb = |ev: Value| progress(ev);
         // On-demand: если для этой функции (кастинг) или backend (GPU) не хватает моделей — тянем их СЕЙЧАС,
         // до анализа. Иначе кастинг «не видел» бы лиц, а GPU-стадии падали бы с ошибкой CUDA.

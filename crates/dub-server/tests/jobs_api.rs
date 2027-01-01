@@ -137,3 +137,55 @@ async fn analyze_rejects_malformed_post_options_before_queueing() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[tokio::test]
+async fn an_analysis_that_stops_leaves_the_asked_target_language_on_a_new_project() {
+    let root = fixture_root("lang");
+    let dir = root.join("workspace").join(PID);
+    let src = dir.join("source.mp4");
+    std::fs::write(&src, b"not a video").unwrap();
+    std::fs::write(dir.join("source.txt"), src.to_string_lossy().as_bytes()).unwrap();
+    // Проект сразу после загрузки: язык по умолчанию, анализа ещё не было.
+    std::fs::write(dir.join("project.json"), json!({ "mode": "nodub", "tgt_lang": "ru", "segments": [] }).to_string()).unwrap();
+    let app = build_router(AppState::new(&root));
+
+    let (st, body) = call(&app, "POST", &format!("/projects/{PID}/analyze?mode=dub&tgt_lang=pl")).await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+    let job_id = body["job_id"].as_str().unwrap();
+    let (_, snap) = call(&app, "GET", &format!("/jobs/{job_id}?wait=30")).await;
+    assert_eq!(snap["status"], "error", "{snap}");
+
+    let (_, list) = call(&app, "GET", "/projects").await;
+    let item = list["projects"].as_array().unwrap().iter().find(|p| p["pid"] == PID).unwrap();
+    assert_eq!(item["tgt_lang"], "pl");
+
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[tokio::test]
+async fn an_analysis_that_stops_keeps_the_language_of_an_already_translated_project() {
+    let root = fixture_root("lang_kept");
+    let dir = root.join("workspace").join(PID);
+    let src = dir.join("source.mp4");
+    std::fs::write(&src, b"not a video").unwrap();
+    std::fs::write(dir.join("source.txt"), src.to_string_lossy().as_bytes()).unwrap();
+    let project = json!({
+        "mode": "dub",
+        "tgt_lang": "de",
+        "meta": { "src_lang": "en" },
+        "segments": [{ "id": "s0", "start": 0.0, "end": 1.0, "speaker": "0", "src_text": "hello", "tgt_text": "hallo" }]
+    });
+    std::fs::write(dir.join("project.json"), project.to_string()).unwrap();
+    let app = build_router(AppState::new(&root));
+
+    let (st, body) = call(&app, "POST", &format!("/projects/{PID}/analyze?mode=dub&tgt_lang=pl")).await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+    let job_id = body["job_id"].as_str().unwrap();
+    let (_, snap) = call(&app, "GET", &format!("/jobs/{job_id}?wait=30")).await;
+    assert_eq!(snap["status"], "error", "{snap}");
+
+    let (_, saved) = call(&app, "GET", &format!("/projects/{PID}")).await;
+    assert_eq!(saved["tgt_lang"], "de");
+
+    let _ = std::fs::remove_dir_all(&root);
+}
