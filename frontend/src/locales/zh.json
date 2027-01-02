@@ -525,6 +525,8 @@
     "donateTitle": "支持作者",
     "donateIntro": "我做开源软件和 AI 研究。我创造的大部分东西都是免费的，人人可用。你的捐赠帮助我继续创作和研究，不必担心下一顿饭从哪来 =) 谢谢 🙏",
     "card": "银行卡 / PayPal",
+    "lava": "通过 lava.top 捐助（任何国家）",
+    "lavaMonthly": "lava.top 每月支持",
     "boostySub": "Boosty 订阅",
     "copy": "复制地址",
     "madeBy": "作者",

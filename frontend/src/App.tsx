@@ -682,6 +682,8 @@ function HelpModal({ onClose }: { onClose: () => void }) {
         <HelpSection title={t("help.donateTitle")}>
           <p className="text-[13px] leading-relaxed text-[var(--color-muted)] mb-3">{t("help.donateIntro")}</p>
           <div className="grid sm:grid-cols-2 gap-2 mb-2.5">
+            <a href={DONATE.lava} target="_blank" rel="noreferrer" className={pay}>🌍 {t("help.lava")}</a>
+            <a href={DONATE.lavaMonthly} target="_blank" rel="noreferrer" className={pay}>🌍 {t("help.lavaMonthly")}</a>
             <a href={DONATE.dalink} target="_blank" rel="noreferrer" className={pay}>💳 {t("help.card")}</a>
             <a href={DONATE.boosty} target="_blank" rel="noreferrer" className={pay}>🚀 {t("help.boostySub")}</a>
           </div>

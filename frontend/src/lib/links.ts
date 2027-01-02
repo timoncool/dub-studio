@@ -34,6 +34,8 @@ export const PROGRAM_NAMES: Record<string, string> = {
 };
 
 export const DONATE = {
+  lava: "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD",
+  lavaMonthly: "https://app.lava.top/timoncool?tabId=subscriptions",
   boosty: "https://boosty.to/neuro_art",
   dalink: "https://dalink.to/nerual_dreming",
   github: REPO,
