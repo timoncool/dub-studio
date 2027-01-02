@@ -39,8 +39,8 @@ single-page UI (`frontend/`).
 ## Interface text
 
 - No string that a user reads may be written in a `.tsx` file. Every text goes through
-  `t("key")` and the key exists in all six files of `frontend/src/locales`: `en`, `ru`, `zh`,
-  `es`, `fr`, `pt`. The translations are real translations, never a copy of the English text.
+  `t("key")` and the key exists in all seven files of `frontend/src/locales`: `en`, `ru`, `zh`,
+  `es`, `fr`, `pt`, `ar`. The translations are real translations, never a copy of the English text.
 - Dates and numbers are formatted with the interface language, not a fixed locale.
 
 ## Build and check
@@ -70,7 +70,7 @@ node scripts/readme-downloads.mjs   # README download tables against setup.rs
   Unreleased section: `### Added`, `### Changed` or `### Fixed`, each item starting with a bold
   phrase. Internal work (refactors, tests, tooling) is not listed.
 - A release bumps the version in `desktop/src-tauri/tauri.conf.json`, dates the changelog section,
-  adds a `frontend/src/data/news.json` entry in all six languages, and updates the README files.
+  adds a `frontend/src/data/news.json` entry in all seven languages, and updates the README files.
 
 ## Do not commit
 
